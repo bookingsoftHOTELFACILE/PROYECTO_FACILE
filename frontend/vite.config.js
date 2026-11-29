@@ -25,8 +25,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
       include: ['src/utils/**', 'src/data/catalogo.js'],
-      // Semana 8: Umbral mínimo obligatorio del 80% en CI para sustentación
-      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+      // Semana 8 (Ashly Echeverri): Umbrales estrictos del 80% en CI para sustentacion
+      thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
     },
   }
 })
