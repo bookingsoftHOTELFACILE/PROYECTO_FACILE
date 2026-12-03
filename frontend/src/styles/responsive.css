@@ -1,0 +1,190 @@
+/* ==========================================================================
+   BookingSoft PMS — Apartahotel Facile
+   Sistema Responsivo Multi-Dispositivo (Bootstrap 5 + Media Queries)
+   Cobertura: Móvil (<576px), Tablet (768px-992px), Laptop (1024px-1919px),
+              Full HD (1920px+), 2K/QHD (2560px+) y TV 4K 70" (3200px+)
+   ========================================================================== */
+
+/* 1. Compatibilidad base con Bootstrap 5 Reboot */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family-base);
+  color: var(--color-text-main);
+  overflow-x: hidden;
+}
+
+.app-container {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* Utilidades de navegación responsiva */
+.facile-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background-color: #f8fafc;
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.facile-mobile-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 16px;
+  background-color: #ffffff;
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.facile-mobile-drawer.is-open {
+  display: flex;
+}
+
+/* Scroll táctil horizontal para barras de sub-pestañas y tablas PMS */
+.facile-pms-tabs-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.facile-pms-tabs-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+/* ==========================================================================
+   BREAKPOINT 1: TABLET / PANTALLA MEDIANA (<= 991.98px — Bootstrap lg)
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .facile-pms-status-badge {
+    display: none !important;
+  }
+
+  .facile-desktop-nav {
+    display: none !important;
+  }
+
+  .facile-mobile-menu-btn {
+    display: inline-flex !important;
+  }
+
+  .facile-topbar-location {
+    font-size: 0.74rem;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 2: MÓVIL / TABLET VERTICAL (<= 767.98px — Bootstrap md)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  html {
+    font-size: 15px;
+  }
+
+  .facile-container {
+    padding: 0 14px !important;
+  }
+
+  .facile-topbar-socials {
+    display: none !important;
+  }
+
+  .facile-pms-header-inner {
+    padding: 10px 14px !important;
+    flex-wrap: wrap;
+    gap: 10px !important;
+  }
+
+  .facile-pms-user-meta {
+    display: none !important;
+  }
+
+  .facile-pms-shell {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Modales ocupan el ancho disponible en móvil */
+  .modal-content,
+  [role="dialog"] > div {
+    max-width: 96vw !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 3: MÓVIL PEQUEÑO (<= 575.98px — Bootstrap sm)
+   ========================================================================== */
+@media (max-width: 575.98px) {
+  html {
+    font-size: 14px;
+  }
+
+  .facile-topbar-location {
+    display: none !important;
+  }
+
+  .facile-header-logo {
+    height: 40px !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 4: MONITORES GRANDES / FULL HD+ (>= 1920px)
+   Escala tipografía base y amplía contenedores para evitar espacios vacíos
+   ========================================================================== */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: min(94vw, 1980px) !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 5: PANTALLAS 2K / QHD (>= 2560px)
+   ========================================================================== */
+@media (min-width: 2560px) {
+  html {
+    font-size: 21px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: min(94vw, 2500px) !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 6: TELEVISORES 4K / 70 PULGADAS (>= 3200px)
+   Garantiza visualización óptima en Ctrl+0 sin necesidad de zoom manual
+   ========================================================================== */
+@media (min-width: 3200px) {
+  html {
+    font-size: 26px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: 95vw !important;
+  }
+}

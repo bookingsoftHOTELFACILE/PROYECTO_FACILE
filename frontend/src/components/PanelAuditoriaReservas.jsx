@@ -705,7 +705,7 @@ export default function PanelAuditoriaReservas({
         </div>
 
         {/* Tabla de Reservas */}
-        <div style={{ overflowX: 'auto', width: '100%' }}>
+        <div className="table-responsive" style={{ overflowX: 'auto', width: '100%' }}>
           <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', minWidth: '950px' }}>
             <thead>
               <tr style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#475569' }}>

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Phone, Facebook, Instagram, Youtube, Calendar, User, 
-  LogOut, Luggage, MapPin, Settings, Bell, Building2, Globe
+  LogOut, Luggage, MapPin, Settings, Bell, Building2, Globe, Menu, X
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -11,6 +11,7 @@ export default function Encabezados() {
     setGuestAuthTab, showGuestMenuDropdown, setShowGuestMenuDropdown, 
     handleLogout, handleGuestLogout, usuarioSesion
   } = useApp();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { id: 'inicio', label: 'Inicio' },
@@ -31,7 +32,7 @@ export default function Encabezados() {
     const initials = getInitials(usuarioSesion?.nombre);
     return (
       <header style={{ backgroundColor: '#090e1a', borderBottom: '1px solid #1e293b', color: '#ffffff', position: 'sticky', top: 0, zIndex: 1000, boxShadow: '0 4px 20px rgba(0,0,0,0.25)' }}>
-        <div style={{ width: '100%', maxWidth: '1720px', margin: '0 auto', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+        <div className="facile-pms-header-inner container-fluid" style={{ width: '100%', maxWidth: '1720px', margin: '0 auto', padding: '10px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
           
           {/* LADO IZQUIERDO: LOGO FACILE PMS + SERVIDOR BADGE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -57,7 +58,7 @@ export default function Encabezados() {
             </div>
 
             {/* STATUS BADGE CENTRAL */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '9999px', backgroundColor: '#0f172a', border: '1px solid #1e293b', fontSize: '11px', fontWeight: 600, color: '#cbd5e1' }}>
+            <div className="facile-pms-status-badge" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '9999px', backgroundColor: '#0f172a', border: '1px solid #1e293b', fontSize: '11px', fontWeight: 600, color: '#cbd5e1' }}>
               <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block', boxShadow: '0 0 8px #10b981' }}></span>
               <span>Servidor Central: <strong style={{ color: '#34d399', fontWeight: 800 }}>Activo</strong></span>
               <span style={{ color: '#475569' }}>•</span>
@@ -69,7 +70,7 @@ export default function Encabezados() {
 
           {/* LADO DERECHO: USUARIO + TURNO + AVATAR + SALIR */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ textAlign: 'right', lineHeight: 1.2 }}>
+            <div className="facile-pms-user-meta" style={{ textAlign: 'right', lineHeight: 1.2 }}>
               <div style={{ fontSize: '12px', fontWeight: 800, color: '#ffffff' }}>
                 {usuarioSesion?.nombre || 'Administrador Grupo BookingSoft'}
               </div>
@@ -112,7 +113,7 @@ export default function Encabezados() {
       {/* 1. Top Bar sutil oscuro */}
       <div style={{ backgroundColor: '#090e1a', color: '#94a3b8', fontSize: '0.8rem', padding: '6px 0' }}>
         <div className="facile-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          <div className="facile-topbar-location" style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
             <span>📍 Calle 97 #21-62, El Chicó, Bogotá</span>
           </div>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
@@ -120,7 +121,7 @@ export default function Encabezados() {
               <Phone size={13} color="var(--color-primary)" />
               <span style={{ fontWeight: '600' }}>+57 315 351 2085</span>
             </a>
-            <div style={{ display: 'flex', gap: '10px', marginLeft: '12px' }}>
+            <div className="facile-topbar-socials" style={{ display: 'flex', gap: '10px', marginLeft: '12px' }}>
               <Facebook size={14} style={{ cursor: 'pointer', color: '#94a3b8' }} />
               <Instagram size={14} style={{ cursor: 'pointer', color: '#94a3b8' }} />
               <Youtube size={14} style={{ cursor: 'pointer', color: '#94a3b8' }} />
@@ -141,12 +142,13 @@ export default function Encabezados() {
             <img 
               src="/images/logo-facile-bicolor.png" 
               alt="Apartamentos Facile" 
+              className="facile-header-logo"
               style={{ height: '52px', width: 'auto', objectFit: 'contain' }}
             />
           </div>
 
-          {/* Enlaces de Navegación */}
-          <nav style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {/* Enlaces de Navegación (Escritorio) */}
+          <nav className="facile-desktop-nav" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {navLinks.map((item) => {
               const isActive = activeTab === item.id || (item.id === 'apartamentos' && activeTab === 'catalogo') || (item.id === 'centro_negocios_pub' && activeTab === 'negocios');
               return (
@@ -271,8 +273,50 @@ export default function Encabezados() {
                 <span>Ingresar</span>
               </button>
             )}
+
+            {/* Botón Menú Hamburguesa (Móvil / Tablet <= 991px) */}
+            <button
+              type="button"
+              className="facile-mobile-menu-btn"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Abrir menú de navegación"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
           </div>
         </div>
+
+        {/* Menú Desplegable Móvil */}
+        <nav className={`facile-mobile-drawer ${mobileMenuOpen ? 'is-open' : ''}`} aria-label="Navegación móvil">
+          {navLinks.map((item) => {
+            const isActive = activeTab === item.id || (item.id === 'apartamentos' && activeTab === 'catalogo') || (item.id === 'centro_negocios_pub' && activeTab === 'negocios');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+                style={{
+                  width: '100%',
+                  textAlign: 'left',
+                  padding: '10px 14px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  backgroundColor: isActive ? 'var(--color-primary-light)' : 'transparent',
+                  color: isActive ? 'var(--color-primary)' : 'var(--color-text-main)',
+                  fontWeight: isActive ? '700' : '600',
+                  fontSize: '0.95rem',
+                  cursor: 'pointer'
+                }}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );

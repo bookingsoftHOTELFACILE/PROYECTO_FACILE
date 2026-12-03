@@ -373,11 +373,11 @@ const VistaPms = () => {
 
   return (
     <section className="facile-section" style={{ padding: '20px 0' }}>
-      <div className="pms-container-bounded">
+      <div className="pms-container-bounded facile-pms-shell container-fluid">
         <h1 className="sr-only">Panel de Control Hotelero (PMS)</h1>
 
         {/* BARRA DE NAVEGACIÓN RÁPIDA DE SUB-PESTAÑAS PMS */}
-        <div className="flex flex-wrap items-center gap-2.5 mb-6">
+        <div className="facile-pms-tabs-scroll flex flex-wrap items-center gap-2.5 mb-6">
           {/* SUB-PESTAÑA ADMINISTRACIÓN DE PERSONAL — Administrador / Recepcionista 24h / Grupo BookingSoft */}
           {(usuarioSesion?.rol === 'Administrador' || usuarioSesion?.rol === 'Grupo BookingSoft' || usuarioSesion?.rol === 'Recepcionista 24h') && (
             <button
@@ -684,7 +684,7 @@ const VistaPms = () => {
             </div>
 
             {/* TABLA DE EMPLEADOS DEL SISTEMA */}
-            <div className="overflow-x-auto" style={{ width: '100%' }}>
+            <div className="table-responsive overflow-x-auto" style={{ width: '100%' }}>
               <table className="pms-table-executive" style={{ minWidth: '1000px' }}>
                 <thead>
                   <tr className="bg-slate-50/80 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500 border-b border-slate-200/80">
@@ -2320,7 +2320,7 @@ const VistaPms = () => {
                 </div>
 
                 {/* Tabla Operativa */}
-                <div className="overflow-x-auto">
+                <div className="table-responsive overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-[0.06em] text-slate-500">
