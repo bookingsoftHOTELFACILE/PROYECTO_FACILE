@@ -1972,130 +1972,144 @@ const VistaPms = () => {
                   </div>
                 </div>
 
-                {/* 4. BLOQUE OSCURO DE COTIZACIÓN EN VIVO (LIVE PRICING EXACTO A IMAGEN 2) */}
-                <div className="bg-[#0f172a] rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800">
-                  <div className="flex items-center justify-between pb-6 mb-6 border-b border-slate-800">
-                    <div className="flex items-center gap-3">
-                      <span className="p-2.5 rounded-xl bg-red-500/10 text-rose-500 border border-red-500/20">
-                        <CreditCard className="w-5 h-5" />
+                {/* 4. RESUMEN DE COTIZACIÓN EN TIEMPO REAL (DISEÑO CLARO ARMONIOSO Y WCAG AA) */}
+                <div className="pms-pricing-summary-card" aria-label="Resumen de cotización en tiempo real">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', paddingBottom: '16px', marginBottom: '18px', borderBottom: '1px solid #f1f5f9' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#fef2f2', color: '#d91a2a', border: '1px solid #fecaca', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <CreditCard size={20} aria-hidden="true" />
                       </span>
                       <div>
-                        <h4 className="text-base font-extrabold text-white m-0 tracking-tight">
+                        <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                           Resumen de Cotización en Tiempo Real
                         </h4>
-                        <p className="text-xs text-slate-400 mt-0.5 mb-0">Cálculo automático con impuestos hoteleros incluidos</p>
+                        <p style={{ fontSize: '0.78rem', color: '#475569', margin: '2px 0 0' }}>
+                          Cálculo automático de solo lectura con impuestos hoteleros incluidos
+                        </p>
                       </div>
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                      MONEDA: COP ($)
+                    <span style={{ padding: '5px 12px', borderRadius: '9999px', backgroundColor: '#f8fafc', color: '#334155', fontSize: '0.75rem', fontWeight: 700, border: '1px solid #e2e8f0', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} aria-hidden="true" />
+                      Moneda: COP ($)
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+                  <div className="row g-3 align-items-stretch">
                     {/* Tarjeta 1: Estadía Total */}
-                    <div className="card-pms-pricing-dark">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          Estadía Total
+                    <div className="col-12 col-sm-6 col-lg-3 d-flex">
+                      <div className="pms-pricing-kpi w-100">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#475569' }}>
+                            Estadía Total
+                          </span>
+                          <Clock size={16} color="#64748b" aria-hidden="true" />
+                        </div>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a' }}>
+                          {noches} {noches === 1 ? 'Noche' : 'Noches'}
+                        </div>
+                        <span style={{ fontSize: '0.76rem', color: '#475569', marginTop: '4px', display: 'block' }}>
+                          {reservaData.fecha_entrada && reservaData.fecha_salida ? `${reservaData.fecha_entrada} — ${reservaData.fecha_salida}` : '14 Nov — 16 Nov 2026'}
                         </span>
-                        <Clock className="w-4 h-4 text-slate-400 shrink-0" />
                       </div>
-                      <div className="text-2xl font-black text-white">{noches} {noches === 1 ? 'Noche' : 'Noches'}</div>
-                      <span className="text-xs text-slate-400 mt-1 block">
-                        {reservaData.fecha_entrada && reservaData.fecha_salida ? `${reservaData.fecha_entrada} — ${reservaData.fecha_salida}` : '14 Nov — 16 Nov 2026'}
-                      </span>
                     </div>
 
                     {/* Tarjeta 2: Tarifa por Noche */}
-                    <div className="card-pms-pricing-dark">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          Tarifa por Noche
-                        </span>
-                        <Tag className="w-4 h-4 text-slate-400 shrink-0" />
+                    <div className="col-12 col-sm-6 col-lg-3 d-flex">
+                      <div className="pms-pricing-kpi w-100">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#475569' }}>
+                            Tarifa por Noche
+                          </span>
+                          <Tag size={16} color="#64748b" aria-hidden="true" />
+                        </div>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a' }}>
+                          ${tarifaNoche.toLocaleString('es-CO')} <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>COP</span>
+                        </div>
+                        {descuentoCalculado > 0 ? (
+                          <span style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 700, marginTop: '4px', display: 'block' }}>
+                            Descuento larga estadía ({porcentajeDcto}%)
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 600, marginTop: '4px', display: 'block' }}>
+                            ✓ Tarifa estándar Walk-In
+                          </span>
+                        )}
                       </div>
-                      <div className="text-2xl font-black text-white">${tarifaNoche.toLocaleString('es-CO')} <span className="text-xs font-normal text-slate-400">COP</span></div>
-                      {descuentoCalculado > 0 ? (
-                        <span className="text-xs text-emerald-400 font-bold mt-1 block">
-                          🎉 Dcto. Larga Estadía ({porcentajeDcto}%)
-                        </span>
-                      ) : (
-                        <span className="text-xs text-emerald-400 font-semibold mt-1 block">✓ Tarifa Estándar Walk-In</span>
-                      )}
                     </div>
 
                     {/* Tarjeta 3: Depósito en Garantía */}
-                    <div className="card-pms-pricing-dark">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                          Depósito en Garantía
+                    <div className="col-12 col-sm-6 col-lg-3 d-flex">
+                      <div className="pms-pricing-kpi w-100">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#475569' }}>
+                            Depósito en Garantía
+                          </span>
+                          <Shield size={16} color="#64748b" aria-hidden="true" />
+                        </div>
+                        <div style={{ fontSize: '1.45rem', fontWeight: 900, color: '#0f172a' }}>
+                          ${depositoGarantia.toLocaleString('es-CO')} <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b' }}>COP</span>
+                        </div>
+                        <span style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 600, marginTop: '4px', display: 'block' }}>
+                          100% reembolsable al Check-Out
                         </span>
-                        <Shield className="w-4 h-4 text-slate-400 shrink-0" />
                       </div>
-                      <div className="text-2xl font-black text-white">${depositoGarantia.toLocaleString('es-CO')} <span className="text-xs font-normal text-slate-400">COP</span></div>
-                      <span className="text-xs text-amber-400 font-semibold mt-1 block">(100% Reembolsable)</span>
                     </div>
 
-                    {/* Tarjeta 4: Total a Facturar Presencial (Exacto a Imagen 2) */}
-                    <div className="card-pms-pricing-total" style={{ background: 'linear-gradient(135deg, #d91a2a 0%, #b91522 55%, #881337 100%)', boxShadow: '0 8px 24px rgba(217, 26, 42, 0.4)' }}>
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div className="text-[11px] font-black uppercase tracking-wider text-white leading-tight">
-                          Total a<br />Facturar
+                    {/* Tarjeta 4: Total a Facturar (Informativa destacada — sin apariencia de botón) */}
+                    <div className="col-12 col-sm-6 col-lg-3 d-flex">
+                      <div className="pms-pricing-kpi-total w-100">
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' }}>
+                          <span style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#d91a2a' }}>
+                            Total a Facturar
+                          </span>
+                          <span style={{ padding: '2px 8px', borderRadius: '9999px', fontSize: '0.68rem', fontWeight: 700, backgroundColor: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', whiteSpace: 'nowrap' }}>
+                            Liquidación inmediata
+                          </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider text-white shrink-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.35)' }}>
-                          Liquidación Inmediata
-                        </span>
-                      </div>
-                      {descuentoCalculado > 0 && (
-                        <div className="text-[11px] text-red-200/90 line-through font-semibold -mb-1">
-                          Base: ${subtotalCalculado.toLocaleString('es-CO')} COP
+                        {descuentoCalculado > 0 && (
+                          <div style={{ fontSize: '0.74rem', color: '#64748b', textDecoration: 'line-through', fontWeight: 600 }}>
+                            Base: ${subtotalCalculado.toLocaleString('es-CO')} COP
+                          </div>
+                        )}
+                        <div style={{ fontSize: '1.65rem', fontWeight: 900, letterSpacing: '-0.02em', color: '#0f172a', margin: '2px 0' }}>
+                          ${totalFacturar.toLocaleString('es-CO')} <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569' }}>COP</span>
                         </div>
-                      )}
-                      <div className="text-3xl font-black tracking-tight text-white my-0.5">
-                        ${totalFacturar.toLocaleString('es-CO')} <span className="text-xs font-bold text-red-100">COP</span>
+                        {descuentoCalculado > 0 ? (
+                          <span style={{ fontSize: '0.74rem', color: '#047857', fontWeight: 700, display: 'block' }}>
+                            Ahorro aplicado: -${descuentoCalculado.toLocaleString('es-CO')} COP ({porcentajeDcto}%)
+                          </span>
+                        ) : (
+                          <span style={{ fontSize: '0.74rem', color: '#475569', fontWeight: 500, display: 'block' }}>
+                            Incluye impuestos y seguro hotelero
+                          </span>
+                        )}
                       </div>
-                      {descuentoCalculado > 0 ? (
-                        <span className="text-[11px] text-emerald-200 font-bold block">
-                          🎉 Ahorro aplicado: -${descuentoCalculado.toLocaleString('es-CO')} COP ({porcentajeDcto}%)
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-red-100 font-medium block">
-                          Incluye impuestos y seguro hotelero
-                        </span>
-                      )}
                     </div>
                   </div>
 
-                  {/* Banner de Desglose de Descuento de Larga Estadía (Misma Lógica del Portal Principal) */}
+                  {/* Nota informativa de descuento por estadía prolongada */}
                   {descuentoCalculado > 0 ? (
-                    <div className="mt-5 p-3.5 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xl">🎉</span>
-                        <div>
-                          <span className="text-xs sm:text-sm font-extrabold text-emerald-300 block">
-                            ¡Descuento de Larga Estadía Activado ({porcentajeDcto}% de Ahorro Automático)!
-                          </span>
-                          <span className="text-[11px] text-slate-300 font-medium">
-                            Subtotal base: <span className="line-through text-slate-400">${subtotalCalculado.toLocaleString('es-CO')} COP</span> por estadía de {noches} noches.
-                          </span>
-                        </div>
+                    <div role="status" aria-live="polite" style={{ marginTop: '16px', padding: '12px 16px', borderRadius: '12px', backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div>
+                        <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#065f46', display: 'block' }}>
+                          Descuento de larga estadía activado ({porcentajeDcto}% de ahorro automático)
+                        </span>
+                        <span style={{ fontSize: '0.75rem', color: '#047857' }}>
+                          Subtotal base: <span style={{ textDecoration: 'line-through' }}>${subtotalCalculado.toLocaleString('es-CO')} COP</span> por {noches} noches.
+                        </span>
                       </div>
-                      <div className="bg-emerald-500/20 border border-emerald-400/40 px-3.5 py-1.5 rounded-xl text-left sm:text-right shrink-0">
-                        <span className="text-[10px] uppercase font-bold text-emerald-300/90 block">Ahorro Aplicado</span>
-                        <span className="text-xs sm:text-sm font-black text-emerald-300">-${descuentoCalculado.toLocaleString('es-CO')} COP</span>
+                      <div style={{ backgroundColor: '#ffffff', border: '1px solid #a7f3d0', padding: '6px 12px', borderRadius: '10px', textAlign: 'right' }}>
+                        <span style={{ fontSize: '0.68rem', textTransform: 'uppercase', fontWeight: 700, color: '#047857', display: 'block' }}>Ahorro aplicado</span>
+                        <span style={{ fontSize: '0.88rem', fontWeight: 900, color: '#065f46' }}>-${descuentoCalculado.toLocaleString('es-CO')} COP</span>
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-5 p-3 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-slate-400">
-                      <div className="flex items-center gap-2 text-xs">
-                        <span>💡</span>
-                        <span>
-                          <strong>Ahorro por estadía prolongada:</strong> Estadías de 7 a 14 noches reciben <strong>10% de descuento automático</strong>, y de 15 o más noches reciben <strong>15% de descuento</strong>.
-                        </span>
-                      </div>
+                    <div style={{ marginTop: '16px', padding: '10px 14px', borderRadius: '12px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', color: '#334155', fontSize: '0.78rem' }}>
+                      <span>
+                        <strong>Ahorro por estadía prolongada:</strong> Estadías de 7 a 14 noches reciben <strong>10% de descuento</strong>, y de 15 o más noches <strong>15% de descuento</strong>.
+                      </span>
                       {noches < 7 && (
-                        <span className="text-[11px] text-amber-400 font-semibold whitespace-nowrap">
+                        <span style={{ fontSize: '0.74rem', color: '#b45309', fontWeight: 700, whiteSpace: 'nowrap' }}>
                           Faltan {7 - noches} {7 - noches === 1 ? 'noche' : 'noches'} para el 10%
                         </span>
                       )}

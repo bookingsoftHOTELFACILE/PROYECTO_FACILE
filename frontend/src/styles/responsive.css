@@ -243,3 +243,84 @@ textarea:focus-visible,
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ==========================================================================
+   FORMULARIOS Y CAMPOS DEL PMS — CLARIDAD VISUAL Y CONTRASTE WCAG 2.1 AA
+   Distingue claramente cada caja de entrada frente a su etiqueta superior
+   ========================================================================== */
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]),
+.pms-container-bounded select,
+.pms-container-bounded textarea {
+  background-color: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  min-height: 44px;
+  color: #0f172a !important;
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"])::placeholder,
+.pms-container-bounded textarea::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]):hover,
+.pms-container-bounded select:hover,
+.pms-container-bounded textarea:hover {
+  border-color: #94a3b8 !important;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]):focus,
+.pms-container-bounded select:focus,
+.pms-container-bounded textarea:focus {
+  border-color: #d91a2a !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(217, 26, 42, 0.14) !important;
+}
+
+.pms-container-bounded label {
+  color: #1e293b;
+  letter-spacing: 0.01em;
+}
+
+.pms-date-input {
+  text-align: left !important;
+  padding-right: 40px !important;
+}
+
+/* Tarjetas del Resumen de Cotización (Diseño claro armonioso y accesible) */
+.pms-pricing-summary-card {
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.pms-pricing-kpi {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pms-pricing-kpi-total {
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-left: 5px solid #d91a2a;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
