@@ -37,6 +37,25 @@ const ModalGuestAuth = () => {
   const [docCheck, setDocCheck] = useState(null);
   const [correoCheck, setCorreoCheck] = useState(null);
 
+  // Validación reactiva: los botones principales solo se habilitan cuando todo esté diligenciado
+  const loginCompleto = Boolean(
+    (guestSearchQuery || '').trim() &&
+    (guestLoginPassword || '').trim()
+  );
+
+  const registroCompleto = Boolean(
+    (nombreLegal || '').trim() &&
+    (apellidoLegal || '').trim() &&
+    (formData.documento || '').trim() &&
+    (fechaNacimiento || '').trim() &&
+    (formData.correo || '').trim() &&
+    (formData.telefono || '').trim() &&
+    (formData.password || '').trim().length >= 6 &&
+    habeasData &&
+    !docCheck?.existe &&
+    !correoCheck?.existe
+  );
+
   const verificarCuentaPorDato = async (valor, setEstado) => {
     const limpio = (valor || '').trim();
     if (limpio.length < 3) {
@@ -424,7 +443,23 @@ const ModalGuestAuth = () => {
                     </div>
                   )}
 
-                  <button type="submit" className="btn-airbnb-primary" disabled={loading} style={{ marginTop: '1rem' }}>
+                  <button
+                    type="submit"
+                    className="btn-airbnb-primary"
+                    disabled={loading || !loginCompleto}
+                    style={{
+                      marginTop: '1rem',
+                      ...(loading || !loginCompleto
+                        ? {
+                            background: '#cbd5e1',
+                            color: '#64748b',
+                            boxShadow: 'none',
+                            cursor: 'not-allowed',
+                            opacity: 0.85,
+                          }
+                        : {}),
+                    }}
+                  >
                     {loading ? 'Verificando...' : 'Iniciar Sesión y Continuar'}
                   </button>
 
@@ -880,14 +915,21 @@ const ModalGuestAuth = () => {
                     <button
                       type="submit"
                       className="btn-airbnb-primary"
-                      disabled={loading}
+                      disabled={loading || !registroCompleto}
                       style={{
                         width: '100%',
                         height: '44px',
                         marginTop: 0,
                         borderRadius: 'var(--radius-pill)',
-                        background: 'linear-gradient(135deg, #d91a2a 0%, #b91522 100%)',
-                        boxShadow: '0 4px 14px rgba(217, 26, 42, 0.28)',
+                        background: loading || !registroCompleto
+                          ? '#cbd5e1'
+                          : 'linear-gradient(135deg, #d91a2a 0%, #b91522 100%)',
+                        color: loading || !registroCompleto ? '#64748b' : '#ffffff',
+                        boxShadow: loading || !registroCompleto
+                          ? 'none'
+                          : '0 4px 14px rgba(217, 26, 42, 0.28)',
+                        cursor: loading || !registroCompleto ? 'not-allowed' : 'pointer',
+                        transition: 'all 0.2s ease',
                         fontSize: '0.92rem',
                         fontWeight: 800,
                         cursor: 'pointer'
