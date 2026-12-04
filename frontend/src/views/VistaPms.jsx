@@ -1067,56 +1067,55 @@ const VistaPms = () => {
               </table>
             </div>
 
-            {/* PAGINACIÓN */}
-            {totalPages > 1 && (
-              <div className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 bg-white">
-                <div className="font-semibold text-slate-600">
-                  Página <strong className="text-slate-800">{validCurrentPage}</strong> de <strong className="text-slate-800">{totalPages}</strong>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={validCurrentPage === 1}
-                    onClick={() => setEmpCurrentPage(p => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 transition-colors cursor-pointer"
-                  >
-                    Anterior
-                  </button>
-
-                  {Array.from({ length: totalPages }, (_, i) => i + 1)
-                    .filter(page => {
-                      return page === 1 || page === totalPages || Math.abs(page - validCurrentPage) <= 1;
-                    })
-                    .map((page, idx, arr) => {
-                      const showEllipsisBefore = idx > 0 && page - arr[idx - 1] > 1;
-                      return (
-                        <div key={page} className="flex items-center gap-1">
-                          {showEllipsisBefore && <span className="px-1 text-slate-400 font-bold">...</span>}
-                          <button
-                            type="button"
-                            onClick={() => setEmpCurrentPage(page)}
-                            className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${validCurrentPage === page
-                              ? 'bg-[#0f172a] text-white shadow-xs'
-                              : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                              }`}
-                          >
-                            {page}
-                          </button>
-                        </div>
-                      );
-                    })}
-
-                  <button
-                    type="button"
-                    disabled={validCurrentPage === totalPages}
-                    onClick={() => setEmpCurrentPage(p => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 transition-colors cursor-pointer"
-                  >
-                    Siguiente
-                  </button>
-                </div>
+            {/* PAGINACIÓN (siempre visible: Página X de Y incluso con 1 página) */}
+            <nav aria-label="Paginación de personal" className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 bg-white">
+              <div className="font-semibold text-slate-600">
+                Página <strong className="text-slate-800">{validCurrentPage}</strong> de <strong className="text-slate-800">{totalPages}</strong>
               </div>
-            )}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={validCurrentPage === 1}
+                  onClick={() => setEmpCurrentPage(p => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  Anterior
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1)
+                  .filter(page => {
+                    return page === 1 || page === totalPages || Math.abs(page - validCurrentPage) <= 1;
+                  })
+                  .map((page, idx, arr) => {
+                    const showEllipsisBefore = idx > 0 && page - arr[idx - 1] > 1;
+                    return (
+                      <div key={page} className="flex items-center gap-1">
+                        {showEllipsisBefore && <span className="px-1 text-slate-400 font-bold">...</span>}
+                        <button
+                          type="button"
+                          aria-current={validCurrentPage === page ? 'page' : undefined}
+                          onClick={() => setEmpCurrentPage(page)}
+                          className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${validCurrentPage === page
+                            ? 'bg-[#0f172a] text-white shadow-xs'
+                            : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
+                        >
+                          {page}
+                        </button>
+                      </div>
+                    );
+                  })}
+
+                <button
+                  type="button"
+                  disabled={validCurrentPage === totalPages}
+                  onClick={() => setEmpCurrentPage(p => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-slate-700 transition-colors cursor-pointer"
+                >
+                  Siguiente
+                </button>
+              </div>
+            </nav>
 
             {/* MODAL DE SEGURIDAD: CONFIRMAR CAMBIO DE ROL */}
             {confirmRolModal && (
@@ -2531,47 +2530,48 @@ const VistaPms = () => {
                   </span>
                 </div>
 
-                {/* Paginación al Pie */}
-                <div className="p-4 sm:px-8 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
+                {/* Paginación al Pie (siempre visible: Página X de Y incluso con 1 página) */}
+                <nav aria-label="Paginación de huéspedes" className="p-4 sm:px-8 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-600">
                   <div>
-                    Mostrando <strong>{startIdx} - {endIdx}</strong> de <strong>{filteredHuespedes.length}</strong> huéspedes registrados en el PMS
+                    Página <strong className="text-slate-900">{validHuespedPage}</strong> de <strong className="text-slate-900">{totalHuespedesPages}</strong>
+                    <span className="mx-2 text-slate-300">|</span>
+                    Mostrando <strong>{startIdx} - {endIdx}</strong> de <strong>{filteredHuespedes.length}</strong> huéspedes
                   </div>
-                  {totalHuespedesPages > 1 && (
-                    <div className="flex items-center gap-1.5 self-center sm:self-auto">
-                      <button
-                        type="button"
-                        disabled={validHuespedPage === 1}
-                        onClick={() => setHuespedCurrentPage(p => Math.max(1, p - 1))}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      >
-                        Anterior
-                      </button>
+                  <div className="flex items-center gap-1.5 self-center sm:self-auto">
+                    <button
+                      type="button"
+                      disabled={validHuespedPage === 1}
+                      onClick={() => setHuespedCurrentPage(p => Math.max(1, p - 1))}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      Anterior
+                    </button>
 
-                      {Array.from({ length: totalHuespedesPages }, (_, i) => i + 1).map((pg) => (
-                        <button
-                          key={pg}
-                          type="button"
-                          onClick={() => setHuespedCurrentPage(pg)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${validHuespedPage === pg
-                            ? 'bg-[#d91a2a] text-white shadow-xs'
-                            : 'border border-slate-200 hover:bg-slate-50 text-slate-700'
-                            }`}
-                        >
-                          {pg}
-                        </button>
-                      ))}
-
+                    {Array.from({ length: totalHuespedesPages }, (_, i) => i + 1).map((pg) => (
                       <button
+                        key={pg}
                         type="button"
-                        disabled={validHuespedPage === totalHuespedesPages}
-                        onClick={() => setHuespedCurrentPage(p => Math.min(totalHuespedesPages, p + 1))}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        aria-current={validHuespedPage === pg ? 'page' : undefined}
+                        onClick={() => setHuespedCurrentPage(pg)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${validHuespedPage === pg
+                          ? 'bg-[#d91a2a] text-white shadow-xs'
+                          : 'border border-slate-200 hover:bg-slate-50 text-slate-700'
+                          }`}
                       >
-                        Siguiente
+                        {pg}
                       </button>
-                    </div>
-                  )}
-                </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      disabled={validHuespedPage === totalHuespedesPages}
+                      onClick={() => setHuespedCurrentPage(p => Math.min(totalHuespedesPages, p + 1))}
+                      className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      Siguiente
+                    </button>
+                  </div>
+                </nav>
 
               </div>
             </div>
