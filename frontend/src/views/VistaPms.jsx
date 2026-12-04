@@ -576,10 +576,10 @@ const VistaPms = () => {
                       onChange={e => setNewEmpleadoForm({ ...newEmpleadoForm, tipo_documento: e.target.value })}
                       className="w-full px-3 py-2 bg-white rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-[#d91a2a] cursor-pointer"
                     >
-                      <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
-                      <option value="Pasaporte">Pasaporte</option>
-                      <option value="Cédula de extranjería">Cédula de extranjería</option>
-                      <option value="PPT">PPT (Permiso por Protección Temporal)</option>
+                      <option value="Cédula de ciudadanía">Cédula de Ciudadanía (CC)</option>
+                      <option value="Cédula de extranjería">Cédula de Extranjería (CE)</option>
+                      <option value="Pasaporte">Pasaporte (PA)</option>
+                      <option value="PPT">Permiso por Protección Temporal (PPT)</option>
                     </select>
                   </div>
                   <div>
@@ -1463,10 +1463,12 @@ const VistaPms = () => {
                           onChange={handlePmsWalkInGuestChange}
                           className="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/60 text-sm font-semibold text-slate-900 focus:bg-white focus:border-[#d91a2a] focus:ring-4 focus:ring-[#d91a2a]/10 outline-none transition-all cursor-pointer"
                         >
-                          <option value="Cédula de Ciudadanía">Cédula de Ciudadanía (C.C.)</option>
-                          <option value="Cédula de Extranjería">Cédula de Extranjería (C.E.)</option>
-                          <option value="PPT">PPT — Permiso por Protección Temporal</option>
-                          <option value="Pasaporte">Pasaporte Internacional</option>
+                          <option value="Cédula de Ciudadanía">Cédula de Ciudadanía (CC)</option>
+                          <option value="Cédula de Extranjería">Cédula de Extranjería (CE)</option>
+                          <option value="Pasaporte">Pasaporte (PA)</option>
+                          <option value="PPT">Permiso por Protección Temporal (PPT)</option>
+                          <option value="Documento Extranjero">Documento de Identidad Extranjero (CAN / Mercosur)</option>
+                          <option value="Tarjeta de Identidad">Tarjeta de Identidad (TI)</option>
                         </select>
                       </div>
 

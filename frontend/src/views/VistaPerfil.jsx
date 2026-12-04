@@ -513,9 +513,11 @@ const VistaPerfil = () => {
                       >
                         <option value="CC">Cédula de Ciudadanía (CC)</option>
                         <option value="CE">Cédula de Extranjería (CE)</option>
-                        <option value="PPT">PPT — Permiso por Protección Temporal</option>
-                        <option value="PAS">Pasaporte Internacional</option>
-                        <option value="NIT">NIT / RUT Corporativo</option>
+                        <option value="PAS">Pasaporte (PA)</option>
+                        <option value="PPT">Permiso por Protección Temporal (PPT)</option>
+                        <option value="DE">Documento de Identidad Extranjero (CAN / Mercosur)</option>
+                        <option value="TI">Tarjeta de Identidad (TI)</option>
+                        <option value="NIT">NIT (Facturación Corporativa DIAN)</option>
                       </select>
                       <span className="text-[11px] text-slate-500 mt-1 block">Obligatorio para la tarjeta de registro hotelero.</span>
                     </div>

@@ -529,12 +529,12 @@ const ModalGuestAuth = () => {
                           onChange={(e) => setDocTipo(e.target.value)}
                           style={{ width: '100%', height: '38px', fontSize: '0.82rem', padding: '0 0.6rem', background: '#ffffff', borderRadius: '10px' }}
                         >
-                          <option value="PASAPORTE">🛂 Pasaporte Internacional (Recomendado Extranjeros)</option>
-                          <option value="CC">🪪 Cédula de Ciudadanía (Colombia)</option>
-                          <option value="CE">🪪 Cédula de Extranjería (Colombia)</option>
-                          <option value="PPT">🪪 PPT — Permiso por Protección Temporal (Venezuela)</option>
-                          <option value="DNI">💳 DNI / Documento Nacional (Latam / España / UE)</option>
-                          <option value="LICENCIA">🪪 Licencia de Conducir / ID Oficial</option>
+                          <option value="CC">Cédula de Ciudadanía (CC)</option>
+                          <option value="CE">Cédula de Extranjería (CE)</option>
+                          <option value="PASAPORTE">Pasaporte (PA)</option>
+                          <option value="PPT">Permiso por Protección Temporal (PPT)</option>
+                          <option value="DNI">Documento de Identidad Extranjero (CAN / Mercosur)</option>
+                          <option value="TI">Tarjeta de Identidad (TI)</option>
                         </select>
                       </div>
 
