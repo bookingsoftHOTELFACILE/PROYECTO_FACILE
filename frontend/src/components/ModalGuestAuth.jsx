@@ -638,22 +638,22 @@ const ModalGuestAuth = () => {
                             onChange={(e) => setDocPaisEmisor(e.target.value)}
                             style={{ width: '100%', height: '38px', fontSize: '0.8rem', padding: '0 0.4rem', background: '#ffffff', borderRadius: '10px' }}
                           >
-                            <option value="CO">Colombia</option>
-                            <option value="VE">Venezuela</option>
-                            <option value="US">Estados Unidos</option>
-                            <option value="ES">España</option>
-                            <option value="MX">México</option>
-                            <option value="AR">Argentina</option>
-                            <option value="CL">Chile</option>
-                            <option value="EC">Ecuador</option>
-                            <option value="PE">Perú</option>
-                            <option value="BR">Brasil</option>
-                            <option value="PA">Panamá</option>
-                            <option value="CA">Canadá</option>
-                            <option value="FR">Francia</option>
-                            <option value="DE">Alemania</option>
-                            <option value="GB">Reino Unido</option>
-                            <option value="OTRO">Otro país</option>
+                            <option value="CO">🇨🇴 Colombia</option>
+                            <option value="VE">🇻🇪 Venezuela</option>
+                            <option value="US">🇺🇸 Estados Unidos</option>
+                            <option value="ES">🇪🇸 España</option>
+                            <option value="MX">🇲🇽 México</option>
+                            <option value="AR">🇦🇷 Argentina</option>
+                            <option value="CL">🇨🇱 Chile</option>
+                            <option value="EC">🇪🇨 Ecuador</option>
+                            <option value="PE">🇵🇪 Perú</option>
+                            <option value="BR">🇧🇷 Brasil</option>
+                            <option value="PA">🇵🇦 Panamá</option>
+                            <option value="CA">🇨🇦 Canadá</option>
+                            <option value="FR">🇫🇷 Francia</option>
+                            <option value="DE">🇩🇪 Alemania</option>
+                            <option value="GB">🇬🇧 Reino Unido</option>
+                            <option value="OTRO">🌎 Otro país</option>
                           </select>
                         </div>
                         <div>
@@ -792,20 +792,20 @@ const ModalGuestAuth = () => {
                             onChange={(e) => setTelIndicativo(e.target.value)}
                             style={{ width: '100%', height: '38px', fontSize: '0.8rem', padding: '0 0.35rem', background: '#ffffff', borderRadius: '10px' }}
                           >
-                            <option value="+57">CO +57</option>
-                            <option value="+58">VE +58</option>
-                            <option value="+1">US +1</option>
-                            <option value="+34">ES +34</option>
-                            <option value="+52">MX +52</option>
-                            <option value="+54">AR +54</option>
-                            <option value="+56">CL +56</option>
-                            <option value="+593">EC +593</option>
-                            <option value="+51">PE +51</option>
-                            <option value="+55">BR +55</option>
-                            <option value="+507">PA +507</option>
-                            <option value="+33">FR +33</option>
-                            <option value="+49">DE +49</option>
-                            <option value="+44">UK +44</option>
+                            <option value="+57">🇨🇴 +57</option>
+                            <option value="+58">🇻🇪 +58</option>
+                            <option value="+1">🇺🇸 +1</option>
+                            <option value="+34">🇪🇸 +34</option>
+                            <option value="+52">🇲🇽 +52</option>
+                            <option value="+54">🇦🇷 +54</option>
+                            <option value="+56">🇨🇱 +56</option>
+                            <option value="+593">🇪🇨 +593</option>
+                            <option value="+51">🇵🇪 +51</option>
+                            <option value="+55">🇧🇷 +55</option>
+                            <option value="+507">🇵🇦 +507</option>
+                            <option value="+33">🇫🇷 +33</option>
+                            <option value="+49">🇩🇪 +49</option>
+                            <option value="+44">🇬🇧 +44</option>
                           </select>
                         </div>
                         <div>
