@@ -5,10 +5,11 @@ import {
   KeyRound, ArrowLeft
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { apiFetch } from '../api/client.js';
 
 const ModalGuestAuth = () => {
   const {
-    setActiveTab, formData, habeasData,
+    setActiveTab, formData, setFormData, habeasData,
     setHabeasData, selectedHuesped, setSelectedHuesped, loading,
     setAlert, setShowGuestAuthModal, guestAuthTab, setGuestAuthTab,
     guestSearchQuery, setGuestSearchQuery, guestLoginPassword, setGuestLoginPassword,
@@ -30,6 +31,53 @@ const ModalGuestAuth = () => {
   const [docTipo, setDocTipo] = useState('CC');
   const [docPaisEmisor, setDocPaisEmisor] = useState('CO');
   const [telIndicativo, setTelIndicativo] = useState('+57');
+
+  // Verificación instantánea de cuenta registrada (patrón Identifier-First estilo Airbnb)
+  const [loginCheck, setLoginCheck] = useState(null); // null | { loading?, existe?, campo? }
+  const [docCheck, setDocCheck] = useState(null);
+  const [correoCheck, setCorreoCheck] = useState(null);
+
+  const verificarCuentaPorDato = async (valor, setEstado) => {
+    const limpio = (valor || '').trim();
+    if (limpio.length < 3) {
+      setEstado(null);
+      return;
+    }
+    setEstado({ loading: true });
+    try {
+      const res = await apiFetch(`/api/huespedes/verificar?q=${encodeURIComponent(limpio)}`);
+      if (res.ok && res.data) {
+        setEstado({ loading: false, existe: Boolean(res.data.existe), campo: res.data.campo });
+      } else {
+        setEstado(null);
+      }
+    } catch {
+      setEstado(null);
+    }
+  };
+
+  const irALoginConDato = (valor) => {
+    setGuestSearchQuery((valor || '').trim());
+    setGuestSearchError(null);
+    setDocCheck(null);
+    setCorreoCheck(null);
+    setLoginCheck({ loading: false, existe: true });
+    setGuestAuthTab('login');
+  };
+
+  const irARegistroConDato = (valor) => {
+    const limpio = (valor || '').trim();
+    if (limpio) {
+      const esCorreo = limpio.includes('@');
+      setFormData((prev) => ({
+        ...prev,
+        ...(esCorreo ? { correo: limpio } : { documento: limpio.toUpperCase() }),
+      }));
+    }
+    setGuestSearchError(null);
+    setLoginCheck(null);
+    setGuestAuthTab('registro');
+  };
 
   // Purgar inmediatamente cualquier usuario demo residual (id 99 o 98)
   useEffect(() => {
@@ -249,7 +297,7 @@ const ModalGuestAuth = () => {
                 <form onSubmit={handleGuestSearchSubmit} style={{ marginTop: '1rem' }}>
                   <div className="form-field">
                     <label htmlFor="login-usuario" style={{ fontSize: '0.85rem', fontWeight: 600, color: '#374151' }}>
-                      Número de Documento o Correo Electrónico
+                      Número de documento o correo electrónico
                     </label>
                     <div className="field-input-wrap">
                       <FileText className="field-icon" size={16} />
@@ -258,11 +306,39 @@ const ModalGuestAuth = () => {
                         type="text"
                         placeholder="Ej: 1017283944 o correo@ejemplo.com"
                         value={guestSearchQuery}
-                        onChange={(e) => setGuestSearchQuery(e.target.value)}
+                        onChange={(e) => {
+                          setGuestSearchQuery(e.target.value);
+                          if (loginCheck) setLoginCheck(null);
+                        }}
+                        onBlur={(e) => verificarCuentaPorDato(e.target.value, setLoginCheck)}
                         required
                         autoFocus
                       />
+                      <button
+                        type="button"
+                        onClick={() => verificarCuentaPorDato(guestSearchQuery, setLoginCheck)}
+                        style={{ background: 'none', border: 'none', padding: '0 0.45rem', color: '#d91a2a', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      >
+                        Verificar
+                      </button>
                     </div>
+                    {loginCheck && !loginCheck.loading && loginCheck.existe && (
+                      <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <CheckCircle2 size={14} /> Cuenta encontrada. Ingresa tu contraseña para continuar.
+                      </div>
+                    )}
+                    {loginCheck && !loginCheck.loading && loginCheck.existe === false && (
+                      <div style={{ marginTop: '0.4rem', padding: '0.5rem 0.65rem', borderRadius: '10px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', fontSize: '0.75rem', color: '#92400e', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <span>No encontramos una cuenta registrada con este dato.</span>
+                        <button
+                          type="button"
+                          onClick={() => irARegistroConDato(guestSearchQuery)}
+                          style={{ background: '#d91a2a', color: '#ffffff', border: 'none', borderRadius: '8px', padding: '0.28rem 0.6rem', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          Crear cuenta con este dato →
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="form-field" style={{ marginTop: '0.8rem' }}>
@@ -592,7 +668,11 @@ const ModalGuestAuth = () => {
                               name="documento"
                               aria-label="Número de documento"
                               value={formData.documento}
-                              onChange={handleUserChange}
+                              onChange={(e) => {
+                                handleUserChange(e);
+                                if (docCheck) setDocCheck(null);
+                              }}
+                              onBlur={(e) => verificarCuentaPorDato(e.target.value, setDocCheck)}
                               placeholder={
                                 docTipo === 'PASAPORTE'
                                   ? 'Ej: A12345678'
@@ -605,6 +685,23 @@ const ModalGuestAuth = () => {
                               style={{ fontSize: '0.82rem', textTransform: 'uppercase' }}
                             />
                           </div>
+                          {docCheck && !docCheck.loading && docCheck.existe && (
+                            <div style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
+                              <span style={{ fontWeight: 700 }}>Este documento ya está registrado.</span>
+                              <button
+                                type="button"
+                                onClick={() => irALoginConDato(formData.documento)}
+                                style={{ background: '#d91a2a', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '0.18rem 0.45rem', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                Iniciar sesión →
+                              </button>
+                            </div>
+                          )}
+                          {docCheck && !docCheck.loading && docCheck.existe === false && (
+                            <span style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
+                              ✓ Documento disponible
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -650,12 +747,33 @@ const ModalGuestAuth = () => {
                             type="email"
                             name="correo"
                             value={formData.correo}
-                            onChange={handleUserChange}
+                            onChange={(e) => {
+                              handleUserChange(e);
+                              if (correoCheck) setCorreoCheck(null);
+                            }}
+                            onBlur={(e) => verificarCuentaPorDato(e.target.value, setCorreoCheck)}
                             placeholder="correo@ejemplo.com"
                             required
                             style={{ fontSize: '0.82rem' }}
                           />
                         </div>
+                        {correoCheck && !correoCheck.loading && correoCheck.existe && (
+                          <div style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            <span style={{ fontWeight: 700 }}>Este correo ya tiene una cuenta.</span>
+                            <button
+                              type="button"
+                              onClick={() => irALoginConDato(formData.correo)}
+                              style={{ background: '#d91a2a', color: '#ffffff', border: 'none', borderRadius: '6px', padding: '0.18rem 0.45rem', fontSize: '0.68rem', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              Iniciar sesión →
+                            </button>
+                          </div>
+                        )}
+                        {correoCheck && !correoCheck.loading && correoCheck.existe === false && (
+                          <span style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
+                            ✓ Correo disponible
+                          </span>
+                        )}
                         <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748b', marginTop: '0.2rem' }}>
                           Te enviaremos la confirmación y el folio de tu reserva.
                         </span>

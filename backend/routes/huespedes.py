@@ -53,6 +53,44 @@ def obtener_huespedes():
         logger.exception("GET /api/huespedes — fallo al consultar el listado de huéspedes")
         raise HTTPException(status_code=500, detail="Error interno del servidor al procesar la solicitud.")
 
+
+@router.get("/verificar")
+def verificar_huesped_registrado(q: str = ""):
+    """
+    Verificación pública y segura de existencia de cuenta por correo o documento
+    (patrón Identifier-First estilo Airbnb / Booking.com).
+    Cumple Habeas Data (Ley 1581): nunca expone datos personales del huésped,
+    únicamente indica si el identificador ya está registrado.
+    """
+    valor = (q or "").strip()
+    if len(valor) < 3:
+        return {"existe": False, "campo": None}
+
+    es_correo = "@" in valor
+    try:
+        with cursor_lectura() as cur:
+            if es_correo:
+                cur.execute(
+                    "SELECT 1 FROM huesped WHERE LOWER(correo) = LOWER(%s) LIMIT 1",
+                    (valor,),
+                )
+            else:
+                cur.execute(
+                    "SELECT 1 FROM huesped WHERE LOWER(documento) = LOWER(%s) LIMIT 1",
+                    (valor,),
+                )
+            encontrado = cur.fetchone() is not None
+        return {
+            "existe": encontrado,
+            "campo": "correo" if es_correo else "documento",
+        }
+    except Exception:
+        logger.exception("GET /api/huespedes/verificar — error al verificar identificador")
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno del servidor al verificar la cuenta.",
+        )
+
 @router_user.post("/registro", status_code=status.HTTP_201_CREATED)
 def registrar_usuario(
     usuario: UserRegistro,

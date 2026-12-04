@@ -393,3 +393,29 @@ def test_cambiar_estado_habitacion_mantenimiento(client):
     assert res_disp.status_code == 200
     assert res_disp.json()["estado"] == "Disponible"
     assert res_disp.json()["detalle_mantenimiento"] == ""
+
+
+def test_verificar_huesped_registrado(client):
+    """Verifica el endpoint público GET /api/huespedes/verificar sin exponer datos personales."""
+    # 1. Correo existente (seed John Doe)
+    res_correo = client.get("/api/huespedes/verificar", params={"q": "john.doe@example.com"})
+    assert res_correo.status_code == 200
+    data_correo = res_correo.json()
+    assert data_correo == {"existe": True, "campo": "correo"}
+    assert "nombre" not in data_correo
+    assert "telefono" not in data_correo
+
+    # 2. Documento existente (seed John Doe)
+    res_doc = client.get("/api/huespedes/verificar", params={"q": "12345678"})
+    assert res_doc.status_code == 200
+    assert res_doc.json() == {"existe": True, "campo": "documento"}
+
+    # 3. Correo y documento inexistentes
+    res_no = client.get("/api/huespedes/verificar", params={"q": "no_existe_9999@example.com"})
+    assert res_no.status_code == 200
+    assert res_no.json() == {"existe": False, "campo": "correo"}
+
+    # 4. Consulta muy corta (< 3 caracteres)
+    res_short = client.get("/api/huespedes/verificar", params={"q": "ab"})
+    assert res_short.status_code == 200
+    assert res_short.json() == {"existe": False, "campo": None}
