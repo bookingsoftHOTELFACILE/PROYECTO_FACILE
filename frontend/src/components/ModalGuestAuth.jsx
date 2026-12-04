@@ -27,7 +27,7 @@ const ModalGuestAuth = () => {
   const [customSocialCorreo, setCustomSocialCorreo] = useState('');
 
   // Selector internacional de documento e indicativo telefónico
-  const [docTipo, setDocTipo] = useState('PASAPORTE');
+  const [docTipo, setDocTipo] = useState('CC');
   const [docPaisEmisor, setDocPaisEmisor] = useState('CO');
   const [telIndicativo, setTelIndicativo] = useState('+57');
 
@@ -483,47 +483,58 @@ const ModalGuestAuth = () => {
                         1. Identificación y Documento Oficial
                       </div>
 
-                      {/* Nombre(s) y Apellido(s) */}
+                      {/* Nombre(s) y Apellido(s) con etiquetas individuales (estándar Airbnb / PMS) */}
                       <div>
-                        <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Nombre Legal Oficial
-                        </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem' }}>
-                          <div className="field-input-wrap" style={{ height: '38px' }}>
-                            <FileText className="field-icon" size={14} />
-                            <input
-                              id="reg-nombre"
-                              type="text"
-                              aria-label="Nombre(s)"
-                              placeholder="Nombre(s)"
-                              value={nombreLegal}
-                              onChange={(e) => setNombreLegal(e.target.value)}
-                              required
-                              style={{ fontSize: '0.82rem' }}
-                            />
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+                          <div>
+                            <label htmlFor="reg-nombre" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                              Nombre(s) <span style={{ color: '#d91a2a' }}>*</span>
+                            </label>
+                            <div className="field-input-wrap" style={{ height: '38px' }}>
+                              <User className="field-icon" size={14} />
+                              <input
+                                id="reg-nombre"
+                                type="text"
+                                aria-label="Nombre(s)"
+                                placeholder="Ej: María Fernanda"
+                                value={nombreLegal}
+                                onChange={(e) => setNombreLegal(e.target.value)}
+                                required
+                                style={{ fontSize: '0.82rem' }}
+                              />
+                            </div>
                           </div>
-                          <div className="field-input-wrap" style={{ height: '38px' }}>
-                            <FileText className="field-icon" size={14} />
-                            <input
-                              id="reg-apellido"
-                              type="text"
-                              aria-label="Apellido(s)"
-                              placeholder="Apellido(s)"
-                              value={apellidoLegal}
-                              onChange={(e) => setApellidoLegal(e.target.value)}
-                              required
-                              style={{ fontSize: '0.82rem' }}
-                            />
+                          <div>
+                            <label htmlFor="reg-apellido" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                              Apellido(s) <span style={{ color: '#d91a2a' }}>*</span>
+                            </label>
+                            <div className="field-input-wrap" style={{ height: '38px' }}>
+                              <User className="field-icon" size={14} />
+                              <input
+                                id="reg-apellido"
+                                type="text"
+                                aria-label="Apellido(s)"
+                                placeholder="Ej: Gómez Rodríguez"
+                                value={apellidoLegal}
+                                onChange={(e) => setApellidoLegal(e.target.value)}
+                                required
+                                style={{ fontSize: '0.82rem' }}
+                              />
+                            </div>
                           </div>
                         </div>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748b', marginTop: '0.25rem' }}>
+                          Debe coincidir con el nombre en tu documento de identidad oficial.
+                        </span>
                       </div>
 
-                      {/* Selector Internacional de Tipo de Documento */}
+                      {/* Selector de Tipo de Documento (Normativa TRA / SIRE / DIAN) */}
                       <div>
-                        <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Tipo de Documento de Identidad
+                        <label htmlFor="reg-tipo-documento" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                          Tipo de documento <span style={{ color: '#d91a2a' }}>*</span>
                         </label>
                         <select
+                          id="reg-tipo-documento"
                           className="input-airbnb"
                           value={docTipo}
                           onChange={(e) => setDocTipo(e.target.value)}
@@ -538,43 +549,57 @@ const ModalGuestAuth = () => {
                         </select>
                       </div>
 
-                      {/* País Emisor & Número de Documento */}
-                      <div>
-                        <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          País Emisor & Número de Documento
-                        </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: '125px 1fr', gap: '0.45rem' }}>
+                      {/* País emisor y Número de documento (etiquetas separadas) */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '0.5rem' }}>
+                        <div>
+                          <label htmlFor="reg-pais-emisor" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                            País emisor <span style={{ color: '#d91a2a' }}>*</span>
+                          </label>
                           <select
+                            id="reg-pais-emisor"
                             className="input-airbnb"
                             value={docPaisEmisor}
                             onChange={(e) => setDocPaisEmisor(e.target.value)}
-                            style={{ height: '38px', fontSize: '0.8rem', padding: '0 0.4rem', background: '#ffffff', borderRadius: '10px' }}
+                            style={{ width: '100%', height: '38px', fontSize: '0.8rem', padding: '0 0.4rem', background: '#ffffff', borderRadius: '10px' }}
                           >
-                            <option value="CO">🇨🇴 Colombia</option>
-                            <option value="US">🇺🇸 USA</option>
-                            <option value="ES">🇪🇸 España</option>
-                            <option value="MX">🇲🇽 México</option>
-                            <option value="AR">🇦🇷 Argentina</option>
-                            <option value="CL">🇨🇱 Chile</option>
-                            <option value="PE">🇵🇪 Perú</option>
-                            <option value="BR">🇧🇷 Brasil</option>
-                            <option value="PA">🇵🇦 Panamá</option>
-                            <option value="CA">🇨🇦 Canadá</option>
-                            <option value="FR">🇫🇷 Francia</option>
-                            <option value="DE">🇩🇪 Alemania</option>
-                            <option value="GB">🇬🇧 UK</option>
-                            <option value="OTRO">🌎 Otro País</option>
+                            <option value="CO">Colombia</option>
+                            <option value="VE">Venezuela</option>
+                            <option value="US">Estados Unidos</option>
+                            <option value="ES">España</option>
+                            <option value="MX">México</option>
+                            <option value="AR">Argentina</option>
+                            <option value="CL">Chile</option>
+                            <option value="EC">Ecuador</option>
+                            <option value="PE">Perú</option>
+                            <option value="BR">Brasil</option>
+                            <option value="PA">Panamá</option>
+                            <option value="CA">Canadá</option>
+                            <option value="FR">Francia</option>
+                            <option value="DE">Alemania</option>
+                            <option value="GB">Reino Unido</option>
+                            <option value="OTRO">Otro país</option>
                           </select>
+                        </div>
+                        <div>
+                          <label htmlFor="reg-documento" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                            Número de documento <span style={{ color: '#d91a2a' }}>*</span>
+                          </label>
                           <div className="field-input-wrap" style={{ height: '38px' }}>
                             <ShieldCheck className="field-icon" size={14} />
                             <input
                               id="reg-documento"
                               type="text"
                               name="documento"
-                              aria-label="Documento"
+                              aria-label="Número de documento"
                               value={formData.documento}
                               onChange={handleUserChange}
-                              placeholder={docTipo === 'PASAPORTE' ? 'Ej: A12345678' : 'Ej: 1017283944'}
+                              placeholder={
+                                docTipo === 'PASAPORTE'
+                                  ? 'Ej: A12345678'
+                                  : docTipo === 'PPT'
+                                    ? 'Ej: 1234567'
+                                    : 'Ej: 1017283944'
+                              }
                               maxLength={20}
                               required
                               style={{ fontSize: '0.82rem', textTransform: 'uppercase' }}
@@ -586,7 +611,7 @@ const ModalGuestAuth = () => {
                       {/* Fecha de Nacimiento */}
                       <div>
                         <label htmlFor="reg-nacimiento" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Fecha de Nacimiento (Mayor de 18 años)
+                          Fecha de nacimiento <span style={{ color: '#d91a2a' }}>*</span>
                         </label>
                         <div className="field-input-wrap" style={{ height: '38px' }}>
                           <Calendar className="field-icon" size={14} />
@@ -599,6 +624,9 @@ const ModalGuestAuth = () => {
                             style={{ fontSize: '0.82rem' }}
                           />
                         </div>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748b', marginTop: '0.2rem' }}>
+                          Debes tener al menos 18 años para registrarte.
+                        </span>
                       </div>
                     </div>
 
@@ -613,7 +641,7 @@ const ModalGuestAuth = () => {
                       {/* Correo Electrónico */}
                       <div>
                         <label htmlFor="reg-correo" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Correo Electrónico (Recibirás confirmación)
+                          Correo electrónico <span style={{ color: '#d91a2a' }}>*</span>
                         </label>
                         <div className="field-input-wrap" style={{ height: '38px' }}>
                           <Mail className="field-icon" size={14} />
@@ -628,34 +656,44 @@ const ModalGuestAuth = () => {
                             style={{ fontSize: '0.82rem' }}
                           />
                         </div>
+                        <span style={{ display: 'block', fontSize: '0.68rem', color: '#64748b', marginTop: '0.2rem' }}>
+                          Te enviaremos la confirmación y el folio de tu reserva.
+                        </span>
                       </div>
 
-                      {/* Teléfono Móvil con Indicativo Internacional */}
-                      <div>
-                        <label htmlFor="reg-telefono" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Teléfono Móvil (WhatsApp de Check-in)
-                        </label>
-                        <div style={{ display: 'grid', gridTemplateColumns: '105px 1fr', gap: '0.45rem' }}>
+                      {/* Indicativo y Teléfono Móvil (etiquetas separadas) */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '105px 1fr', gap: '0.5rem' }}>
+                        <div>
+                          <label htmlFor="reg-indicativo" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                            Indicativo
+                          </label>
                           <select
+                            id="reg-indicativo"
                             className="input-airbnb"
                             value={telIndicativo}
                             onChange={(e) => setTelIndicativo(e.target.value)}
-                            style={{ height: '38px', fontSize: '0.8rem', padding: '0 0.35rem', background: '#ffffff', borderRadius: '10px' }}
+                            style={{ width: '100%', height: '38px', fontSize: '0.8rem', padding: '0 0.35rem', background: '#ffffff', borderRadius: '10px' }}
                           >
-                            <option value="+57">🇨🇴 +57</option>
-                            <option value="+1">🇺🇸 +1</option>
-                            <option value="+34">🇪🇸 +34</option>
-                            <option value="+52">🇲🇽 +52</option>
-                            <option value="+54">🇦🇷 +54</option>
-                            <option value="+56">🇨🇱 +56</option>
-                            <option value="+55">🇧🇷 +55</option>
-                            <option value="+51">🇵🇪 +51</option>
-                            <option value="+593">🇪🇨 +593</option>
-                            <option value="+507">🇵🇦 +507</option>
-                            <option value="+33">🇫🇷 +33</option>
-                            <option value="+49">🇩🇪 +49</option>
-                            <option value="+44">🇬🇧 +44</option>
+                            <option value="+57">CO +57</option>
+                            <option value="+58">VE +58</option>
+                            <option value="+1">US +1</option>
+                            <option value="+34">ES +34</option>
+                            <option value="+52">MX +52</option>
+                            <option value="+54">AR +54</option>
+                            <option value="+56">CL +56</option>
+                            <option value="+593">EC +593</option>
+                            <option value="+51">PE +51</option>
+                            <option value="+55">BR +55</option>
+                            <option value="+507">PA +507</option>
+                            <option value="+33">FR +33</option>
+                            <option value="+49">DE +49</option>
+                            <option value="+44">UK +44</option>
                           </select>
+                        </div>
+                        <div>
+                          <label htmlFor="reg-telefono" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
+                            Teléfono móvil <span style={{ color: '#d91a2a' }}>*</span>
+                          </label>
                           <div className="field-input-wrap" style={{ height: '38px' }}>
                             <Phone className="field-icon" size={14} />
                             <input
@@ -677,7 +715,7 @@ const ModalGuestAuth = () => {
                       {/* Contraseña */}
                       <div>
                         <label htmlFor="reg-password" style={{ fontSize: '0.76rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '0.2rem' }}>
-                          Contraseña de la Cuenta
+                          Contraseña <span style={{ color: '#d91a2a' }}>*</span>
                         </label>
                         <div className="field-input-wrap" style={{ height: '38px' }}>
                           <Lock className="field-icon" size={14} />
