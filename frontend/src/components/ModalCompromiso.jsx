@@ -37,8 +37,9 @@ const ModalCompromiso = () => {
                 style={{ margin: 0 }}
                 onClick={() => {
                   setShowCommunityCommitmentModal(false);
-                  setActiveTab('reservar');
-                  setAlert({ type: 'success', message: '¡Gracias por aceptar el compromiso de la comunidad! Ya puedes confirmar tu reserva.' });
+                  setActiveTab('apartamentos');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  setAlert({ type: 'success', message: '¡Bienvenido a Apartamentos Facile! Explora nuestros apartamentos disponibles.' });
                 }}
               >
                 Aceptar y continuar →

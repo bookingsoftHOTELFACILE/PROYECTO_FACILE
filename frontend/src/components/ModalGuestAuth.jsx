@@ -296,9 +296,9 @@ const ModalGuestAuth = () => {
                       type="button"
                       className="btn-airbnb-primary"
                       style={{ marginTop: 0, padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
-                      onClick={() => { setShowGuestAuthModal(false); setActiveTab('reservar'); }}
+                      onClick={() => { setShowGuestAuthModal(false); setActiveTab('apartamentos'); }}
                     >
-                      Ir a Reservar
+                      Ver Apartamentos
                     </button>
                     <button
                       type="button"

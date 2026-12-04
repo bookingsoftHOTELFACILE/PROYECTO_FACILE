@@ -794,6 +794,10 @@ export function useAppState() {
             }
           }
           setGuestLoginPassword('');
+          if (activeTab !== 'reservar') {
+            setActiveTab('apartamentos');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
           setAlert({ type: 'success', message: data.message || `¡Bienvenido de nuevo, ${data.usuario.nombre}!` });
         } else {
           setGuestSearchError(formatErrorMessage(data.detail) || 'Error al iniciar sesión.');
