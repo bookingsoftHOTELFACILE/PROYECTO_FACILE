@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS empleado (
     rol               VARCHAR(30)  NOT NULL
         CHECK (rol IN ('Grupo BookingSoft', 'Administrador', 'Recepcionista 24h', 'Ama de llaves', 'Personal de mantenimiento')),
     tipo_documento    VARCHAR(30)  NOT NULL DEFAULT 'Cédula de ciudadanía'
-        CHECK (tipo_documento IN ('Cédula de ciudadanía', 'Pasaporte', 'Cédula de extranjería', 'Otro')),
+        CHECK (tipo_documento IN ('Cédula de ciudadanía', 'Pasaporte', 'Cédula de extranjería', 'PPT', 'Otro')),
     numero_documento  VARCHAR(30)  UNIQUE,
     correo            VARCHAR(150) UNIQUE,
     estado            VARCHAR(20)  NOT NULL DEFAULT 'Activo'

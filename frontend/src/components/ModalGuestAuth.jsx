@@ -532,6 +532,7 @@ const ModalGuestAuth = () => {
                           <option value="PASAPORTE">🛂 Pasaporte Internacional (Recomendado Extranjeros)</option>
                           <option value="CC">🪪 Cédula de Ciudadanía (Colombia)</option>
                           <option value="CE">🪪 Cédula de Extranjería (Colombia)</option>
+                          <option value="PPT">🪪 PPT — Permiso por Protección Temporal (Venezuela)</option>
                           <option value="DNI">💳 DNI / Documento Nacional (Latam / España / UE)</option>
                           <option value="LICENCIA">🪪 Licencia de Conducir / ID Oficial</option>
                         </select>

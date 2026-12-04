@@ -114,6 +114,7 @@ TIPOS_DOCUMENTO = Literal[
     'Cédula de ciudadanía',
     'Pasaporte',
     'Cédula de extranjería',
+    'PPT',
     'Otro'
 ]
 

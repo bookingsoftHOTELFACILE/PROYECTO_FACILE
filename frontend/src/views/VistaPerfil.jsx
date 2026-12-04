@@ -513,6 +513,7 @@ const VistaPerfil = () => {
                       >
                         <option value="CC">Cédula de Ciudadanía (CC)</option>
                         <option value="CE">Cédula de Extranjería (CE)</option>
+                        <option value="PPT">PPT — Permiso por Protección Temporal</option>
                         <option value="PAS">Pasaporte Internacional</option>
                         <option value="NIT">NIT / RUT Corporativo</option>
                       </select>

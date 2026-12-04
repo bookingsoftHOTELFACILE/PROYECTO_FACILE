@@ -579,6 +579,7 @@ const VistaPms = () => {
                       <option value="Cédula de ciudadanía">Cédula de ciudadanía</option>
                       <option value="Pasaporte">Pasaporte</option>
                       <option value="Cédula de extranjería">Cédula de extranjería</option>
+                      <option value="PPT">PPT (Permiso por Protección Temporal)</option>
                     </select>
                   </div>
                   <div>
@@ -1464,6 +1465,7 @@ const VistaPms = () => {
                         >
                           <option value="Cédula de Ciudadanía">Cédula de Ciudadanía (C.C.)</option>
                           <option value="Cédula de Extranjería">Cédula de Extranjería (C.E.)</option>
+                          <option value="PPT">PPT — Permiso por Protección Temporal</option>
                           <option value="Pasaporte">Pasaporte Internacional</option>
                         </select>
                       </div>
