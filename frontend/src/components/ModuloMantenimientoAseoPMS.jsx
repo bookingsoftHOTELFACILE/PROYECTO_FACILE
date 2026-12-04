@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Wrench, 
   Sparkles, 
@@ -16,7 +16,8 @@ import {
   X,
   BedDouble,
   CheckCheck,
-  CheckSquare
+  CheckSquare,
+  MoreVertical
 } from 'lucide-react';
 
 /**
@@ -71,6 +72,21 @@ export default function ModuloMantenimientoAseoPMS({
   const [filtroPiso, setFiltroPiso] = useState('TODOS');
   const [paginaActual, setPaginaActual] = useState(1);
   const ITEMS_POR_PAGINA = 8;
+  const [openActionMenuId, setOpenActionMenuId] = useState(null);
+
+  useEffect(() => {
+    if (openActionMenuId === null) return;
+    const handleClose = () => setOpenActionMenuId(null);
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setOpenActionMenuId(null);
+    };
+    window.addEventListener('click', handleClose);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('click', handleClose);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [openActionMenuId]);
 
   // Estado del Modal de Reporte de Avería Técnica
   const [modalAveriaOpen, setModalAveriaOpen] = useState(false);
@@ -766,7 +782,7 @@ export default function ModuloMantenimientoAseoPMS({
         </div>
 
         {/* Tabla Operativa */}
-        <div style={{ overflowX: 'auto', width: '100%' }}>
+        <div className="table-responsive" style={{ overflowX: 'auto', width: '100%' }}>
           <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', minWidth: '980px' }}>
             <thead>
               <tr style={{ backgroundColor: '#ffffff', borderBottom: '1px solid #e2e8f0', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#475569' }}>
@@ -975,240 +991,192 @@ export default function ModuloMantenimientoAseoPMS({
                         </div>
                       </td>
 
-                      {/* ACCIONES DE TURNO CONTEXTUALES E INTELIGENTES */}
-                      <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px', flexWrap: 'nowrap' }}>
-                          
-                          {/* CASO 1: EN LIMPIEZA -> Acción principal: CERTIFICAR LIMPIA */}
-                          {isCleaning && (
-                            <>
+                      {/* ACCIONES DE TURNO EN MENÚ DE TRES PUNTOS (⋮) — LIMPIO Y ACCESIBLE WAI-ARIA */}
+                      <td style={{ padding: '14px 20px', textAlign: 'right', position: 'relative' }}>
+                        {(() => {
+                          const menuAbierto = openActionMenuId === h.id_habitacion;
+                          const abrirHaciaArriba = idx >= aptosPaginados.length - 2 && aptosPaginados.length > 2;
+                          const itemStyle = {
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            padding: '9px 12px',
+                            border: 'none',
+                            borderRadius: '8px',
+                            backgroundColor: 'transparent',
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
+                            transition: 'background-color 0.15s ease'
+                          };
+
+                          return (
+                            <div
+                              style={{ position: 'relative', display: 'inline-block' }}
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               <button
                                 type="button"
-                                onClick={() => ejecutarCambioEstado(h.id_habitacion, 'Disponible')}
+                                aria-label={`Acciones de turno para unidad ${h.numero}`}
+                                aria-haspopup="menu"
+                                aria-expanded={menuAbierto}
+                                onClick={() => setOpenActionMenuId(menuAbierto ? null : h.id_habitacion)}
                                 style={{
+                                  width: '34px',
+                                  height: '34px',
+                                  borderRadius: '9px',
+                                  border: menuAbierto ? '1.5px solid #d91a2a' : '1px solid #e2e8f0',
+                                  backgroundColor: menuAbierto ? '#fef2f2' : '#ffffff',
+                                  color: menuAbierto ? '#d91a2a' : '#475569',
                                   display: 'inline-flex',
                                   alignItems: 'center',
-                                  gap: '5px',
-                                  padding: '5px 12px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#ecfdf5',
-                                  border: '1px solid #a7f3d0',
-                                  color: '#065f46',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
+                                  justifyContent: 'center',
                                   cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  boxShadow: '0 1px 2px rgba(6, 95, 70, 0.08)',
                                   transition: 'all 0.15s ease'
                                 }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#d1fae5'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ecfdf5'}
-                                title="Certificar limpieza terminada: Libera el apartamento a Disponible para asignación en Recepción"
+                                title="Acciones de turno"
                               >
-                                <Check size={12} color="#059669" strokeWidth={3} />
-                                <span>Certificar Limpia</span>
+                                <MoreVertical size={16} aria-hidden="true" />
                               </button>
 
-                              <button
-                                type="button"
-                                onClick={() => abrirModalAveria(h)}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#ffffff',
-                                  border: '1px solid #fecaca',
-                                  color: '#dc2626',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
-                                title="Reportar avería técnica detectada durante el aseo"
-                              >
-                                <AlertTriangle size={12} color="#dc2626" strokeWidth={2.5} />
-                                <span>Avería</span>
-                              </button>
-                            </>
-                          )}
+                              {menuAbierto && (
+                                <div
+                                  role="menu"
+                                  aria-label={`Opciones para unidad ${h.numero}`}
+                                  style={{
+                                    position: 'absolute',
+                                    right: 0,
+                                    ...(abrirHaciaArriba
+                                      ? { bottom: 'calc(100% + 6px)' }
+                                      : { top: 'calc(100% + 6px)' }),
+                                    minWidth: '215px',
+                                    backgroundColor: '#ffffff',
+                                    border: '1px solid #e2e8f0',
+                                    borderRadius: '12px',
+                                    padding: '6px',
+                                    boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
+                                    zIndex: 50
+                                  }}
+                                >
+                                  <div style={{ padding: '6px 10px', fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', borderBottom: '1px solid #f1f5f9', marginBottom: '4px', textAlign: 'left' }}>
+                                    Unidad {h.numero} • Acciones
+                                  </div>
 
-                          {/* CASO 2: DISPONIBLE -> Ya está limpia, permite enviar a Aseo o Reportar Novedad */}
-                          {isAvailable && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => ejecutarCambioEstado(h.id_habitacion, 'En limpieza', 'Aseo de acondicionamiento preventivo')}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 10px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#fffbeb',
-                                  border: '1px solid #fde68a',
-                                  color: '#92400e',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef3c7'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#fffbeb'}
-                                title="Enviar a aseo de retoque o acondicionamiento"
-                              >
-                                <Sparkles size={12} color="#d97706" strokeWidth={2.5} />
-                                <span>A Limpieza</span>
-                              </button>
+                                  {isCleaning && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#065f46' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ecfdf5'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); ejecutarCambioEstado(h.id_habitacion, 'Disponible'); }}
+                                      >
+                                        <Check size={14} color="#059669" aria-hidden="true" />
+                                        <span>Certificar limpia (Disponible)</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#b91c1c' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); abrirModalAveria(h); }}
+                                      >
+                                        <AlertTriangle size={14} color="#dc2626" aria-hidden="true" />
+                                        <span>Reportar avería técnica</span>
+                                      </button>
+                                    </>
+                                  )}
 
-                              <button
-                                type="button"
-                                onClick={() => abrirModalAveria(h)}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#ffffff',
-                                  border: '1px solid #fecaca',
-                                  color: '#dc2626',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
-                                title="Reportar avería técnica"
-                              >
-                                <AlertTriangle size={12} color="#dc2626" strokeWidth={2.5} />
-                                <span>Avería</span>
-                              </button>
-                            </>
-                          )}
+                                  {isAvailable && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#92400e' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fffbeb'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); ejecutarCambioEstado(h.id_habitacion, 'En limpieza', 'Aseo de acondicionamiento preventivo'); }}
+                                      >
+                                        <Sparkles size={14} color="#d97706" aria-hidden="true" />
+                                        <span>Enviar a limpieza</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#b91c1c' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); abrirModalAveria(h); }}
+                                      >
+                                        <AlertTriangle size={14} color="#dc2626" aria-hidden="true" />
+                                        <span>Reportar avería técnica</span>
+                                      </button>
+                                    </>
+                                  )}
 
-                          {/* CASO 3: MANTENIMIENTO -> Botones para resolver avería */}
-                          {isMaintenance && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => abrirModalSolucion(h, 'En limpieza')}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 11px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#eff6ff',
-                                  border: '1px solid #bfdbfe',
-                                  color: '#1d4ed8',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#dbeafe'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
-                                title="Avería reparada: Pasa la unidad a Limpieza para desinfección final tras obra técnica"
-                              >
-                                <Wrench size={12} color="#2563eb" strokeWidth={2.5} />
-                                <span>Reparado ➔ Limpieza</span>
-                              </button>
+                                  {isMaintenance && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#1d4ed8' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); abrirModalSolucion(h, 'En limpieza'); }}
+                                      >
+                                        <Wrench size={14} color="#2563eb" aria-hidden="true" />
+                                        <span>Reparado → Pasar a limpieza</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#065f46' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#ecfdf5'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); abrirModalSolucion(h, 'Disponible'); }}
+                                      >
+                                        <Check size={14} color="#059669" aria-hidden="true" />
+                                        <span>Liberar como Disponible</span>
+                                      </button>
+                                    </>
+                                  )}
 
-                              <button
-                                type="button"
-                                onClick={() => abrirModalSolucion(h, 'Disponible')}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#ecfdf5',
-                                  border: '1px solid #a7f3d0',
-                                  color: '#065f46',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#d1fae5'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ecfdf5'}
-                                title="Liberar directamente a Disponible si no requiere aseo adicional"
-                              >
-                                <Check size={12} color="#059669" strokeWidth={3} />
-                                <span>Disponible</span>
-                              </button>
-                            </>
-                          )}
-
-                          {/* CASO 4: OCUPADA -> Huésped in-house */}
-                          {isOccupied && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => ejecutarCambioEstado(h.id_habitacion, 'En limpieza', 'Aseo diario de estancia solicitado por huésped')}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 10px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#eff6ff',
-                                  border: '1px solid #bfdbfe',
-                                  color: '#1d4ed8',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#dbeafe'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
-                                title="Registrar solicitud de aseo diario durante la estancia"
-                              >
-                                <Sparkles size={12} color="#2563eb" strokeWidth={2.5} />
-                                <span>Aseo Diario</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => abrirModalAveria(h)}
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: '4px',
-                                  padding: '5px 9px',
-                                  borderRadius: '8px',
-                                  backgroundColor: '#ffffff',
-                                  border: '1px solid #fecaca',
-                                  color: '#dc2626',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  cursor: 'pointer',
-                                  whiteSpace: 'nowrap',
-                                  transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fee2e2'}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
-                                title="Reportar avería técnica con huésped hospedado"
-                              >
-                                <AlertTriangle size={12} color="#dc2626" strokeWidth={2.5} />
-                                <span>Avería</span>
-                              </button>
-                            </>
-                          )}
-
-                        </div>
+                                  {isOccupied && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#1d4ed8' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#eff6ff'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); ejecutarCambioEstado(h.id_habitacion, 'En limpieza', 'Aseo diario de estancia solicitado por huésped'); }}
+                                      >
+                                        <Sparkles size={14} color="#2563eb" aria-hidden="true" />
+                                        <span>Solicitar aseo diario</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        role="menuitem"
+                                        style={{ ...itemStyle, color: '#b91c1c' }}
+                                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#fef2f2'}
+                                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                        onClick={() => { setOpenActionMenuId(null); abrirModalAveria(h); }}
+                                      >
+                                        <AlertTriangle size={14} color="#dc2626" aria-hidden="true" />
+                                        <span>Reportar avería técnica</span>
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                     </tr>
