@@ -145,12 +145,34 @@ const ModalGuestAuth = () => {
     }
   };
 
+  // WCAG 2.1.1 — Cerrar modal con tecla Escape
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowGuestAuthModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setShowGuestAuthModal]);
+
   return (
     <div className="modal-backdrop" onClick={() => setShowGuestAuthModal(false)}>
-      <div className={`modal-airbnb-dialog ${guestAuthTab === 'registro' ? 'modal-airbnb-wide' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-guest-auth-title"
+        className={`modal-airbnb-dialog ${guestAuthTab === 'registro' ? 'modal-airbnb-wide' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-airbnb-header">
-          <button className="btn-x-close" onClick={() => setShowGuestAuthModal(false)}>✕</button>
-          <h3 className="modal-airbnb-title">
+          <button
+            type="button"
+            className="btn-x-close"
+            aria-label="Cerrar ventana"
+            onClick={() => setShowGuestAuthModal(false)}
+          >
+            ✕
+          </button>
+          <h3 id="modal-guest-auth-title" className="modal-airbnb-title">
             {socialProvider === 'google'
               ? 'Continuar con Google'
               : socialProvider === 'apple'
@@ -342,12 +364,12 @@ const ModalGuestAuth = () => {
                       </button>
                     </div>
                     {loginCheck && !loginCheck.loading && loginCheck.existe && (
-                      <div style={{ marginTop: '0.35rem', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <CheckCircle2 size={14} /> Cuenta encontrada. Ingresa tu contraseña para continuar.
+                      <div role="status" aria-live="polite" style={{ marginTop: '0.35rem', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <CheckCircle2 size={14} aria-hidden="true" /> Cuenta encontrada. Ingresa tu contraseña para continuar.
                       </div>
                     )}
                     {loginCheck && !loginCheck.loading && loginCheck.existe === false && (
-                      <div style={{ marginTop: '0.4rem', padding: '0.5rem 0.65rem', borderRadius: '10px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', fontSize: '0.75rem', color: '#92400e', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <div role="status" aria-live="polite" style={{ marginTop: '0.4rem', padding: '0.5rem 0.65rem', borderRadius: '10px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', fontSize: '0.75rem', color: '#92400e', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
                         <span>No encontramos una cuenta registrada con este dato.</span>
                         <button
                           type="button"
@@ -390,10 +412,11 @@ const ModalGuestAuth = () => {
                       />
                       <button
                         type="button"
+                        aria-label={showGuestPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                         onClick={() => setShowGuestPassword(!showGuestPassword)}
-                        style={{ background: 'none', border: 'none', padding: '0 0.5rem', color: '#64748b', cursor: 'pointer' }}
+                        style={{ background: 'none', border: 'none', padding: '0 0.5rem', color: '#475569', cursor: 'pointer' }}
                       >
-                        {showGuestPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                        {showGuestPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
                       </button>
                     </div>
                   </div>
@@ -412,7 +435,7 @@ const ModalGuestAuth = () => {
                   </div>
 
                   {guestSearchError && (
-                    <div style={{ color: '#991b1b', background: '#fee2e2', border: '1px solid #fecdd3', padding: '0.75rem 0.9rem', borderRadius: '10px', fontSize: '0.8rem', marginTop: '0.85rem' }}>
+                    <div role="alert" aria-live="assertive" style={{ color: '#991b1b', background: '#fee2e2', border: '1px solid #fecdd3', padding: '0.75rem 0.9rem', borderRadius: '10px', fontSize: '0.8rem', marginTop: '0.85rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700, marginBottom: '0.35rem' }}>
                         <span>⚠️ {guestSearchError}</span>
                       </div>
@@ -721,7 +744,7 @@ const ModalGuestAuth = () => {
                             />
                           </div>
                           {docCheck && !docCheck.loading && docCheck.existe && (
-                            <div style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
+                            <div role="alert" aria-live="assertive" style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#991b1b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
                               <span style={{ fontWeight: 700 }}>Este documento ya está registrado.</span>
                               <button
                                 type="button"
@@ -733,7 +756,7 @@ const ModalGuestAuth = () => {
                             </div>
                           )}
                           {docCheck && !docCheck.loading && docCheck.existe === false && (
-                            <span style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
+                            <span role="status" aria-live="polite" style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
                               ✓ Documento disponible
                             </span>
                           )}
@@ -793,7 +816,7 @@ const ModalGuestAuth = () => {
                           />
                         </div>
                         {correoCheck && !correoCheck.loading && correoCheck.existe && (
-                          <div style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
+                          <div role="alert" aria-live="assertive" style={{ marginTop: '0.28rem', padding: '0.35rem 0.5rem', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', fontSize: '0.7rem', color: '#991b1b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
                             <span style={{ fontWeight: 700 }}>Este correo ya tiene una cuenta.</span>
                             <button
                               type="button"
@@ -805,7 +828,7 @@ const ModalGuestAuth = () => {
                           </div>
                         )}
                         {correoCheck && !correoCheck.loading && correoCheck.existe === false && (
-                          <span style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
+                          <span role="status" aria-live="polite" style={{ display: 'block', marginTop: '0.2rem', fontSize: '0.68rem', fontWeight: 600, color: '#15803d' }}>
                             ✓ Correo disponible
                           </span>
                         )}
@@ -883,10 +906,11 @@ const ModalGuestAuth = () => {
                           />
                           <button
                             type="button"
+                            aria-label={showGuestPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                             onClick={() => setShowGuestPassword(!showGuestPassword)}
-                            style={{ background: 'none', border: 'none', padding: '0 0.35rem', color: '#64748b', cursor: 'pointer' }}
+                            style={{ background: 'none', border: 'none', padding: '0 0.35rem', color: '#475569', cursor: 'pointer' }}
                           >
-                            {showGuestPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                            {showGuestPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                           </button>
                         </div>
                       </div>
@@ -922,9 +946,9 @@ const ModalGuestAuth = () => {
                         marginTop: 0,
                         borderRadius: 'var(--radius-pill)',
                         background: loading || !registroCompleto
-                          ? '#cbd5e1'
+                          ? '#e2e8f0'
                           : 'linear-gradient(135deg, #d91a2a 0%, #b91522 100%)',
-                        color: loading || !registroCompleto ? '#64748b' : '#ffffff',
+                        color: loading || !registroCompleto ? '#475569' : '#ffffff',
                         boxShadow: loading || !registroCompleto
                           ? 'none'
                           : '0 4px 14px rgba(217, 26, 42, 0.28)',
@@ -932,7 +956,6 @@ const ModalGuestAuth = () => {
                         transition: 'all 0.2s ease',
                         fontSize: '0.92rem',
                         fontWeight: 800,
-                        cursor: 'pointer'
                       }}
                     >
                       {loading ? 'Creando cuenta...' : 'Aceptar y continuar'}

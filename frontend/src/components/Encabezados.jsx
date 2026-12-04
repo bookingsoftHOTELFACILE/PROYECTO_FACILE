@@ -148,12 +148,14 @@ export default function Encabezados() {
           </div>
 
           {/* Enlaces de Navegación (Escritorio) */}
-          <nav className="facile-desktop-nav" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <nav className="facile-desktop-nav" aria-label="Navegación principal" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
             {navLinks.map((item) => {
               const isActive = activeTab === item.id || (item.id === 'apartamentos' && activeTab === 'catalogo') || (item.id === 'centro_negocios_pub' && activeTab === 'negocios');
               return (
                 <button
                   key={item.id}
+                  type="button"
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setActiveTab(item.id)}
                   style={{
                     background: 'none',
@@ -179,6 +181,9 @@ export default function Encabezados() {
             {selectedHuesped ? (
               <div style={{ position: 'relative' }}>
                 <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={showGuestMenuDropdown}
                   onClick={() => setShowGuestMenuDropdown(prev => !prev)}
                   style={{
                     display: 'flex',
@@ -295,6 +300,7 @@ export default function Encabezados() {
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => {
                   setActiveTab(item.id);
                   setMobileMenuOpen(false);

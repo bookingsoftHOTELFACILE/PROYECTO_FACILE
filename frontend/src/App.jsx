@@ -28,13 +28,18 @@ function AppLayout() {
 
   return (
     <div className="app-container">
+      {/* WCAG 2.4.1 — Enlace de salto para navegación por teclado */}
+      <a href="#contenido-principal" className="skip-link">
+        Saltar al contenido principal
+      </a>
 
       {/* ENCABEZADOS CONDICIONALES: PMS INTERNO vs WEB PÚBLICA */}
       <Encabezados />
 
       {/* ============================================================
-          VISTAS DEL PORTAL PÚBLICO Y DEL PMS INTERNO
+          VISTAS DEL PORTAL PÚBLICO Y DEL PMS INTERNO (Landmark <main>)
           ========================================================== */}
+      <main id="contenido-principal" tabIndex={-1}>
       {/* Hero oficial / pestaña Inicio (SCREEN_2 completo) */}
       {activeTab === 'inicio' && <VistaInicio />}
 
@@ -61,6 +66,7 @@ function AppLayout() {
 
       {/* Portal de empleados / PMS */}
       {activeTab === 'pms' && <VistaPms />}
+      </main>
 
       {/* WHATSAPP, FOOTER Y MODALES GLOBALES */}
       {activeTab !== 'pms' && <Footer />}
