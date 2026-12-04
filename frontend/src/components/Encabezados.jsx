@@ -176,7 +176,35 @@ export default function Encabezados() {
           </nav>
 
           {/* Acciones Rápidas */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {/* Botón CTA Principal: Reservar siempre visible en el encabezado sticky */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('reservar');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              aria-current={activeTab === 'reservar' ? 'page' : undefined}
+              style={{
+                backgroundColor: '#d91a2a',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: 'var(--radius-pill)',
+                padding: '9px 16px',
+                fontSize: '0.84rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                boxShadow: '0 2px 10px rgba(217, 26, 42, 0.28)',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              <Calendar size={15} aria-hidden="true" />
+              <span>Reservar ahora</span>
+            </button>
+
             {/* Menú de Huésped / Login */}
             {selectedHuesped ? (
               <div style={{ position: 'relative' }}>

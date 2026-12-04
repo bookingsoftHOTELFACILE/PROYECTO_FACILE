@@ -1341,6 +1341,29 @@ const VistaPms = () => {
                     <span style={{ width: '8px', height: '8px', minWidth: '8px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }}></span>
                     Atención Presencial en Hotel
                   </span>
+                  <button
+                    type="submit"
+                    form="form-pms-walkin"
+                    disabled={loading}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 16px',
+                      borderRadius: '10px',
+                      border: 'none',
+                      backgroundColor: '#d91a2a',
+                      color: '#ffffff',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: loading ? 'not-allowed' : 'pointer',
+                      boxShadow: '0 2px 10px rgba(217, 26, 42, 0.25)',
+                      whiteSpace: 'nowrap'
+                    }}
+                  >
+                    <ShieldCheck size={15} aria-hidden="true" />
+                    <span>{loading ? 'Confirmando...' : 'Confirmar Reserva'}</span>
+                  </button>
                 </div>
               </div>
 
@@ -1387,7 +1410,7 @@ const VistaPms = () => {
                 </div>
               )}
 
-              <form onSubmit={handleReservaSubmit} className="space-y-8">
+              <form id="form-pms-walkin" onSubmit={handleReservaSubmit} className="space-y-8">
 
                 {/* 2. BLOQUE 1: IDENTIDAD DEL HUÉSPED & LOCALIZACIÓN */}
                 <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs relative z-20">
