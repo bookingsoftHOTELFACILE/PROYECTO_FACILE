@@ -1,103 +1,169 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ApartamentoEstadoCard from '../components/ApartamentoEstadoCard';
 
-describe('ApartamentoEstadoCard (Concurrencia en Tiempo Real - Semana 6 - Sebastián Parada)', () => {
-  const aptoDisponible = {
-    id_habitacion: 101,
-    numero: '201A',
-    tipo: 'Dúplex',
-    capacidad: 3,
-    precio_noche: 250000,
-    estado: 'Disponible',
+const aptoBase = {
+  id_habitacion: 101,
+  numero: '201A',
+  tipo: 'Dúplex',
+  capacidad: 3,
+  precio_noche: 250000,
+  estado: 'Disponible',
+};
+
+function PanelConcurrenciaDemo({ inicial }) {
+  const [apto, setApto] = useState(inicial);
+  const [alerta, setAlerta] = useState('');
+
+  const simularOcupacionExterna = () => {
+    setTimeout(() => {
+      setApto((actual) => ({ ...actual, estado: 'Ocupada' }));
+      setAlerta('Otro huésped reservó este apartamento hace un momento.');
+    }, 20);
   };
 
-  // 1. Render inicial en estado Disponible
-  it('debe renderizar el apartamento con insignia "Disponible" y botón de reserva habilitado', () => {
-    // Arrange & Act
-    render(<ApartamentoEstadoCard apartamento={aptoDisponible} />);
+  return (
+    <div>
+      <button type="button" onClick={simularOcupacionExterna}>
+        Simular actualización
+      </button>
+      <ApartamentoEstadoCard apartamento={apto} alertaConcurrencia={alerta} />
+    </div>
+  );
+}
 
-    // Assert
-    expect(screen.getByRole('heading', { name: /apto 201a/i })).toBeInTheDocument();
-    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent(/disponible/i);
-
-    const botonReservar = screen.getByRole('button', { name: /reservar apartamento/i });
-    expect(botonReservar).toBeInTheDocument();
-    expect(botonReservar).toBeEnabled();
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-
-  // 2. Render cuando el apartamento está Ocupado
-  it('debe renderizar el apartamento con insignia "Ocupado" y botón deshabilitado', () => {
-    // Arrange
-    const aptoOcupado = { ...aptoDisponible, estado: 'Ocupada' };
-
-    // Act
-    render(<ApartamentoEstadoCard apartamento={aptoOcupado} />);
-
-    // Assert
-    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent(/ocupado/i);
-
-    const boton = screen.getByRole('button', { name: /apartamento ocupado/i });
-    expect(boton).toBeInTheDocument();
-    expect(boton).toBeDisabled();
-  });
-
-  // 3. Sincronización en tiempo real: cambio de Disponible a Ocupado
-  it('debe actualizarse en tiempo real reflejando el cambio de estado a "Ocupado" y deshabilitando el botón', () => {
-    // Arrange: el usuario ve inicialmente el apartamento disponible
-    const { rerender } = render(<ApartamentoEstadoCard apartamento={aptoDisponible} />);
-
-    const botonInicial = screen.getByRole('button', { name: /reservar apartamento/i });
-    expect(botonInicial).toBeEnabled();
-
-    // Act: llega una actualización en tiempo real (otro usuario completó la reserva en BD)
-    const aptoActualizado = { ...aptoDisponible, estado: 'Ocupada' };
-    rerender(<ApartamentoEstadoCard apartamento={aptoActualizado} />);
-
-    // Assert: la interfaz reacciona inmediatamente al nuevo estado concurrente
-    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent(/ocupado/i);
-
-    const botonActualizado = screen.getByRole('button', { name: /apartamento ocupado/i });
-    expect(botonActualizado).toBeDisabled();
-  });
-
-  // 4. Protección de concurrencia: bloqueo de reservas concurrentes
-  it('no debe disparar onReservar cuando el apartamento está ocupado', async () => {
-    // Arrange
+describe('ApartamentoEstadoCard', () => {
+  it('muestra el apartamento disponible y permite reservar', async () => {
     const user = userEvent.setup();
-    const onReservarMock = vi.fn();
-    const aptoOcupado = { ...aptoDisponible, estado: 'Ocupada' };
+    const onReservar = vi.fn().mockResolvedValue(undefined);
 
-    render(<ApartamentoEstadoCard apartamento={aptoOcupado} onReservar={onReservarMock} />);
+    render(<ApartamentoEstadoCard apartamento={aptoBase} onReservar={onReservar} />);
 
-    // Act: intento de clic en botón deshabilitado
-    const boton = screen.getByRole('button', { name: /apartamento ocupado/i });
+    expect(screen.getByRole('heading', { name: /apto 201a/i })).toBeInTheDocument();
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Disponible');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    const boton = screen.getByRole('button', { name: /reservar apartamento/i });
+    expect(boton).toBeEnabled();
+
     await user.click(boton);
-
-    // Assert: la función de reserva NUNCA se ejecuta
-    expect(onReservarMock).not.toHaveBeenCalled();
+    expect(onReservar).toHaveBeenCalledTimes(1);
+    expect(onReservar).toHaveBeenCalledWith(aptoBase);
   });
 
-  // 5. Alerta de colisión concurrente en la interfaz
-  it('debe mostrar una alerta accesible (role="alert") cuando ocurre una colisión concurrente', () => {
-    // Arrange
-    const mensajeError = '⚠️ Este apartamento acaba de ser ocupado por otra reserva.';
+  it('muestra el estado ocupado y bloquea nuevos clics de reserva', async () => {
+    const user = userEvent.setup();
+    const onReservar = vi.fn();
 
-    // Act
     render(
       <ApartamentoEstadoCard
-        apartamento={{ ...aptoDisponible, estado: 'Ocupada' }}
-        alertaConcurrencia={mensajeError}
+        apartamento={{ ...aptoBase, estado: 'Ocupada' }}
+        onReservar={onReservar}
       />
     );
 
-    // Assert
-    const alerta = screen.getByRole('alert');
-    expect(alerta).toBeInTheDocument();
-    expect(alerta).toHaveTextContent(mensajeError);
+    const card = screen.getByTestId('card-apto-201A');
+    expect(card).toHaveAttribute('data-estado', 'ocupado');
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Ocupado');
+
+    const boton = screen.getByRole('button', { name: /apartamento ocupado/i });
+    expect(boton).toBeDisabled();
+
+    await user.click(boton);
+    expect(onReservar).not.toHaveBeenCalled();
+  });
+
+  it('cambia a ocupado en tiempo real cuando llegan nuevos datos del apartamento', () => {
+    const { rerender } = render(<ApartamentoEstadoCard apartamento={aptoBase} />);
+
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Disponible');
+    expect(screen.getByRole('button', { name: /reservar apartamento/i })).toBeEnabled();
+
+    rerender(
+      <ApartamentoEstadoCard
+        apartamento={{ ...aptoBase, estado: 'Ocupado' }}
+      />
+    );
+
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Ocupado');
+    expect(screen.getByTestId('card-apto-201A')).toHaveAttribute('data-estado', 'ocupado');
+    expect(screen.getByRole('button', { name: /apartamento ocupado/i })).toBeDisabled();
+  });
+
+  it('refleja el paso a ocupado y la alerta tras un evento asincrono', async () => {
+    const user = userEvent.setup();
+
+    render(<PanelConcurrenciaDemo inicial={aptoBase} />);
+
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Disponible');
+    expect(screen.getByRole('button', { name: /reservar apartamento/i })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: /simular actualización/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Ocupado');
+    });
+
+    expect(screen.getByRole('button', { name: /apartamento ocupado/i })).toBeDisabled();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Otro huésped reservó este apartamento hace un momento.'
+    );
+  });
+
+  it('muestra la alerta cuando la reserva falla por conflicto de concurrencia', async () => {
+    const user = userEvent.setup();
+    const onReservar = vi
+      .fn()
+      .mockRejectedValue(new Error('El apartamento ya fue reservado por otro cliente.'));
+
+    render(<ApartamentoEstadoCard apartamento={aptoBase} onReservar={onReservar} />);
+
+    await user.click(screen.getByRole('button', { name: /reservar apartamento/i }));
+
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent('El apartamento ya fue reservado por otro cliente.');
+  });
+
+  it('usa el mensaje por defecto si el error de concurrencia no trae detalle', async () => {
+    const user = userEvent.setup();
+    const onReservar = vi.fn().mockRejectedValue({});
+
+    render(<ApartamentoEstadoCard apartamento={aptoBase} onReservar={onReservar} />);
+
+    await user.click(screen.getByRole('button', { name: /reservar apartamento/i }));
+
+    const alerta = await screen.findByRole('alert');
+    expect(alerta).toHaveTextContent('El apartamento acaba de ser ocupado por otra reserva.');
+  });
+
+  it('deshabilita el boton para estados de limpieza y mantenimiento', () => {
+    const { rerender } = render(
+      <ApartamentoEstadoCard apartamento={{ ...aptoBase, estado: 'En limpieza' }} />
+    );
+
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('En limpieza');
+    expect(screen.getByRole('button', { name: /no disponible/i })).toBeDisabled();
+
+    rerender(
+      <ApartamentoEstadoCard apartamento={{ ...aptoBase, estado: 'Mantenimiento' }} />
+    );
+
+    expect(screen.getByTestId('badge-estado-apto')).toHaveTextContent('Mantenimiento');
+    expect(screen.getByRole('button', { name: /no disponible/i })).toBeDisabled();
+  });
+
+  it('maneja valores opcionales sin fallar y no renderiza si no hay apartamento', async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(<ApartamentoEstadoCard apartamento={null} />);
+
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<ApartamentoEstadoCard apartamento={{}} />);
+    expect(screen.getByRole('heading', { name: /apto 101/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /reservar apartamento/i }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
-

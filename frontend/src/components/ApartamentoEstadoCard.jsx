@@ -1,20 +1,55 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-/**
- * Componente de tarjeta de apartamento con sincronización de estado y concurrencia en tiempo real.
- * Semana 6 - Capa FRONT - Sebastián Parada (@sebasparada).
- *
- * Muestra el estado del apartamento ('Disponible', 'Ocupada' / 'Ocupado', 'En limpieza', 'Mantenimiento')
- * y bloquea la interacción en tiempo real ante colisiones concurrentes (Double Booking).
- */
+const obtenerClaseBadge = (estado, esDisponible, esOcupado) => {
+  if (esDisponible) return 'badge-avail';
+  if (esOcupado) return 'badge-occup';
+  if (estado === 'En limpieza') return 'badge-clean';
+  return 'badge-maint';
+};
+
+const obtenerEstiloBadge = (esDisponible, esOcupado) => {
+  if (esDisponible) {
+    return {
+      background: '#dcfce7',
+      color: '#15803d',
+      border: '1px solid #86efac',
+    };
+  }
+
+  if (esOcupado) {
+    return {
+      background: '#fee2e2',
+      color: '#b91c1c',
+      border: '1px solid #fca5a5',
+    };
+  }
+
+  return {
+    background: '#fef3c7',
+    color: '#b45309',
+    border: '1px solid #fde68a',
+  };
+};
+
 export default function ApartamentoEstadoCard({
   apartamento,
-  onReservar = () => {},
-  alertaConcurrencia = null,
+  onReservar,
+  alertaConcurrencia = '',
 }) {
-  const [errorLocal, setErrorLocal] = useState(null);
+  const [errorReserva, setErrorReserva] = useState('');
+  const [reservando, setReservando] = useState(false);
 
-  if (!apartamento) return null;
+  const estadoActual = apartamento?.estado ?? 'Disponible';
+
+  useEffect(() => {
+    if (estadoActual === 'Disponible') {
+      setErrorReserva('');
+    }
+  }, [estadoActual]);
+
+  if (!apartamento) {
+    return null;
+  }
 
   const {
     numero = '101',
@@ -26,72 +61,97 @@ export default function ApartamentoEstadoCard({
 
   const esOcupado = estado === 'Ocupada' || estado === 'Ocupado';
   const esDisponible = estado === 'Disponible';
+  const botonDeshabilitado = !esDisponible || reservando;
+  const mensajeAlerta = alertaConcurrencia || errorReserva;
 
-  // Alerta visible: externa por sincronización o local por intento de reserva en estado no disponible
-  const mensajeAlerta = alertaConcurrencia || errorLocal;
+  const textoEstado = esOcupado ? 'Ocupado' : estado;
+  const textoBoton = reservando
+    ? 'Procesando reserva...'
+    : esDisponible
+      ? 'Reservar Apartamento'
+      : esOcupado
+        ? 'Apartamento Ocupado'
+        : 'No Disponible';
 
-  const manejarClickReservar = () => {
-    // Si al hacer clic el estado cambió concurrentemente a Ocupado
-    if (!esDisponible) {
-      setErrorLocal('⚠️ El apartamento ya fue ocupado en tiempo real por otro huésped.');
+  const handleReservar = async () => {
+    if (!onReservar) {
       return;
     }
-    onReservar(apartamento);
+
+    setErrorReserva('');
+    setReservando(true);
+
+    try {
+      await onReservar(apartamento);
+    } catch (err) {
+      setErrorReserva(
+        err?.message || 'El apartamento acaba de ser ocupado por otra reserva.'
+      );
+    } finally {
+      setReservando(false);
+    }
   };
 
   return (
-    <div
+    <article
       className="clean-card apto-concurrencia-card"
       data-testid={`card-apto-${numero}`}
+      data-estado={textoEstado.toLowerCase()}
       style={{
         border: esOcupado ? '2px solid #ef4444' : '1.5px solid #cbd5e1',
         borderRadius: '12px',
         padding: '1.2rem',
         background: esOcupado ? '#fff5f5' : '#ffffff',
         boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
-        transition: 'all 0.3s ease',
+        transition: 'all 0.25s ease',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '0.8rem',
+        }}
+      >
         <h3 style={{ margin: 0, fontSize: '1.15rem', color: '#0f172a' }}>
           Apto {numero}
         </h3>
 
-        {/* Insignia reactiva de estado en tiempo real */}
         <span
           data-testid="badge-estado-apto"
-          className={`badge-tag ${
-            esDisponible
-              ? 'badge-avail'
-              : esOcupado
-              ? 'badge-occup'
-              : estado === 'En limpieza'
-              ? 'badge-clean'
-              : 'badge-maint'
-          }`}
+          className={`badge-tag ${obtenerClaseBadge(estado, esDisponible, esOcupado)}`}
           style={{
             padding: '0.3rem 0.75rem',
             borderRadius: '20px',
             fontSize: '0.75rem',
             fontWeight: 700,
-            background: esDisponible ? '#dcfce7' : esOcupado ? '#fee2e2' : '#fef3c7',
-            color: esDisponible ? '#15803d' : esOcupado ? '#b91c1c' : '#b45309',
-            border: `1px solid ${esDisponible ? '#86efac' : esOcupado ? '#fca5a5' : '#fde68a'}`,
+            ...obtenerEstiloBadge(esDisponible, esOcupado),
           }}
         >
-          {esOcupado ? 'Ocupado' : estado}
+          {textoEstado}
         </span>
       </div>
 
       <p style={{ margin: '0 0 0.8rem 0', fontSize: '0.85rem', color: '#64748b' }}>
-        Categoría: <strong>{tipo}</strong> · Capacidad: <strong>{capacidad} personas</strong>
+        Categoría: <strong>{tipo}</strong> · Capacidad:{' '}
+        <strong>{capacidad} personas</strong>
       </p>
 
-      <div style={{ fontSize: '1rem', fontWeight: 700, color: '#e11d48', marginBottom: '1rem' }}>
-        ${Number(precio_noche).toLocaleString('es-CO')} <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 400 }}>COP / noche</span>
+      <div
+        style={{
+          fontSize: '1rem',
+          fontWeight: 700,
+          color: '#e11d48',
+          marginBottom: '1rem',
+        }}
+      >
+        ${Number(precio_noche).toLocaleString('es-CO')}{' '}
+        <span style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 400 }}>
+          COP / noche
+        </span>
       </div>
 
-      {/* Alerta accesible de concurrencia */}
       {mensajeAlerta && (
         <div
           role="alert"
@@ -110,28 +170,25 @@ export default function ApartamentoEstadoCard({
         </div>
       )}
 
-      {/* Botón de reserva con protección de concurrencia */}
-      {/* MUTANTE SEMANA 6: Quitar disabled={!esDisponible} para permitir reservas en aptos ocupados */}
       <button
         type="button"
         className={esDisponible ? 'btn-submit-red' : 'btn-disabled'}
-        disabled={!esDisponible}
-        onClick={manejarClickReservar}
+        disabled={botonDeshabilitado}
+        onClick={handleReservar}
         style={{
           width: '100%',
           padding: '0.6rem',
           borderRadius: '8px',
           fontWeight: 700,
-          cursor: esDisponible ? 'pointer' : 'not-allowed',
+          cursor: botonDeshabilitado ? 'not-allowed' : 'pointer',
           background: esDisponible ? '#e11d48' : '#94a3b8',
           color: '#ffffff',
           border: 'none',
           transition: 'background 0.2s ease',
         }}
       >
-        {esDisponible ? 'Reservar Apartamento' : 'Apartamento Ocupado'}
+        {textoBoton}
       </button>
-    </div>
+    </article>
   );
 }
-
