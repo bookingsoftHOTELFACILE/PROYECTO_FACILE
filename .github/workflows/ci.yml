@@ -1,14 +1,14 @@
-name: CI – BookingSoft Backend
+name: CI – BookingSoft
 
 on:
   push:
-    branches: ["main", "develop", "feature/*", "fix/*"]
+    branches: ["main", "develop", "feature/*", "fix/*", "test/*", "ci/*"]
   pull_request:
     branches: ["main", "develop"]
 
 jobs:
   test-backend:
-    name: 🐍 Pytest + Auditoría de Dependencias
+    name: Pytest y Auditoria de Dependencias
     runs-on: ubuntu-latest
 
     services:
@@ -36,33 +36,131 @@ jobs:
       RESET_DB: "true"
 
     steps:
-      - name: 📥 Checkout del repositorio
+      - name: Checkout del repositorio
         uses: actions/checkout@v4
 
-      - name: 🐍 Configurar Python 3.11
+      - name: Configurar Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: 📦 Instalar Pipenv y dependencias
+      - name: Instalar Pipenv y dependencias
         working-directory: backend
         run: |
           pip install --upgrade pip pipenv
           pipenv install --system --skip-lock --dev
 
-      - name: 🧪 Ejecutar suite de pruebas (pytest)
+      - name: Ejecutar suite de pruebas backend
         working-directory: backend
         run: pytest --tb=short -v
 
-      - name: 🔍 Auditoría de seguridad (pip-audit)
+      - name: Auditoria de seguridad backend
         working-directory: backend
         run: |
           pip install pip-audit
           pip-audit --requirement <(pipenv requirements) --desc on || true
 
-      - name: 📦 Auditoría de dependencias frontend (pnpm audit)
+      - name: Auditoria de dependencias frontend
         working-directory: frontend
         run: |
           npm install -g pnpm@9
           pnpm install --no-frozen-lockfile
           pnpm audit --audit-level moderate || true
+
+  e2e:
+    name: Pruebas E2E con Playwright
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: bookingsoft_test
+          POSTGRES_USER: adso_user
+          POSTGRES_PASSWORD: adso_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: bookingsoft_test
+      DB_USER: adso_user
+      DB_PASSWORD: adso_password
+      JWT_SECRET: ci_secret_seguro_bookingsoft_2026_test
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      RESET_DB: "true"
+      FRONT_PORT: "3000"
+      BASE_URL: http://localhost:3000
+      CI: "true"
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: |
+          pip install --upgrade pip pipenv
+          pipenv install --system --skip-lock --dev
+
+      - name: Instalar dependencias del frontend
+        working-directory: frontend
+        run: |
+          npm install -g pnpm@9
+          pnpm install --no-frozen-lockfile
+
+      - name: Instalar dependencias E2E y Chromium
+        working-directory: E2E
+        run: |
+          pnpm install --no-frozen-lockfile
+          npx playwright install --with-deps chromium
+
+      - name: Levantar backend y frontend en segundo plano
+        run: |
+          (cd backend && nohup uvicorn main:app --host 0.0.0.0 --port 4001 < /dev/null > ../backend.log 2>&1 &)
+          (cd frontend && nohup pnpm exec vite --host 0.0.0.0 --port 3000 --strictPort < /dev/null > ../frontend.log 2>&1 &)
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4001/health > /dev/null && curl -sf http://localhost:3000 > /dev/null; then
+              echo "Servicios backend y frontend listos"
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "Error esperando el arranque de los servicios"
+              cat backend.log || true
+              cat frontend.log || true
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Ejecutar pruebas E2E en modo headless
+        working-directory: E2E
+        run: npx playwright test --project=chromium
+
+      - name: Subir reportes y videos de Playwright ante fallos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report-and-videos
+          path: |
+            E2E/playwright-report
+            E2E/test-results
+          retention-days: 7
+          if-no-files-found: ignore
