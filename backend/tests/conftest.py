@@ -4,7 +4,7 @@ import os
 import sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-os.environ.setdefault("JWT_SECRET", "test_secret_seguro_bookingsoft_2026")
+os.environ.setdefault("JWT_SECRET", "super_secret_jwt_key_for_testing_123456789")
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_db():

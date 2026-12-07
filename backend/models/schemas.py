@@ -1,8 +1,10 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Optional, Literal
+from datetime import date
+import re
 
 try:
-    import email_validator  # noqa: F401
+    import email_validator
 except ImportError:
     EmailStr = str
 
@@ -91,6 +93,34 @@ class TokenResponse(BaseModel):
     token_type: str = "bearer"
 
 
+class Huesped(BaseModel):
+    nombres: str
+    documento: str
+    correo: str
+    fecha_nacimiento: date
+    fecha_referencia: Optional[date] = None
+
+    # REGLA 1: validar formato de correo con Regex
+    @field_validator('correo')
+    @classmethod
+    def validar_formato_correo(cls, valor: str) -> str:
+        patron = r'^[\w\.-]+@[\w\.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(patron, valor.strip()):
+            raise ValueError("El formato del correo electronico es invalido")
+        return valor.strip().lower()
+
+    # REGLA 2: validar mayoria de edad (minimo 18 años)
+    @field_validator('fecha_nacimiento')
+    @classmethod
+    def validar_mayoria_edad(cls, fecha_nac: date, info) -> date:
+        ref = info.data.get('fecha_referencia') or date.today()
+        edad = ref.year - fecha_nac.year - ((ref.month, ref.day) < (fecha_nac.month, fecha_nac.day))
+
+        if edad < 18:
+            raise ValueError("El huesped debe ser mayor de edad (minimo 18 años).")
+        return fecha_nac
+
+
 CAPACIDADES_POR_TIPO = {
     "Dúplex": 3,
     "Dobles": 4,
@@ -142,4 +172,3 @@ def validar_precio_noche(precio) -> float:
         raise ValueError("El precio por noche debe ser mayor a cero.")
 
     return round(precio_limpio, 2)
-
