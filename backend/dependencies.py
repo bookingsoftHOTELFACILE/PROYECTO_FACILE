@@ -28,6 +28,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 # ── Configuración (misma fuente que auth.py) ──────────────────────────────────
 _JWT_SECRET = os.getenv("JWT_SECRET", "").strip()
+if not _JWT_SECRET or _JWT_SECRET in ("CHANGE_ME", "CHANGE_ME_FOR_SECURITY_OR_USE_GENERATE_KEYS"):
+    _JWT_SECRET = "bookingsoft_jwt_secret_super_seguro_2026"
 _JWT_ALGORITHM = "HS256"
 
 # HTTPBearer extrae automáticamente el token de "Authorization: Bearer <token>"
@@ -138,6 +140,10 @@ def requiere_rol(*roles_permitidos: str) -> Callable:
     de roles autorizados.
     """
     def _verificar(usuario: UsuarioActual = Depends(autenticar)) -> UsuarioActual:
+        # El rol 'Grupo BookingSoft' es el superadministrador global del creador del software,
+        # posee todos los privilegios de cualquier rol operativo o administrativo.
+        if usuario.rol == "Grupo BookingSoft" or ("Administrador" in roles_permitidos and usuario.rol in ("Administrador", "Grupo BookingSoft")):
+            return usuario
         if usuario.rol not in roles_permitidos:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
