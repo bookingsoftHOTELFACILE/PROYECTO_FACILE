@@ -1,8 +1,12 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TablaGestionReservas from '../components/TablaGestionReservas';
+
+afterEach(() => {
+  cleanup();
+});
 
 const reservasDePrueba = [
   {
@@ -36,21 +40,21 @@ describe('TablaGestionReservas (Componente React - Semana 3 - Sebastián Parada)
     // Assert: encabezado con cantidad de reservas activas
     expect(
       screen.getByRole('heading', { name: /reservas activas \(2\)/i })
-    ).toBeInTheDocument();
+    ).toBeTruthy();
 
     // Assert: números de reserva
-    expect(screen.getByText('#101')).toBeInTheDocument();
-    expect(screen.getByText('#102')).toBeInTheDocument();
+    expect(screen.getByText('#101')).toBeTruthy();
+    expect(screen.getByText('#102')).toBeTruthy();
 
     // Assert: nombres de los huéspedes
-    expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
-    expect(screen.getByText('Sofía Restrepo')).toBeInTheDocument();
+    expect(screen.getByText('Juan Pérez')).toBeTruthy();
+    expect(screen.getByText('Sofía Restrepo')).toBeTruthy();
 
     // Assert: fechas de entrada y salida visibles en la tabla
-    expect(screen.getByText(/2026-11-15/i)).toBeInTheDocument();
-    expect(screen.getByText(/2026-11-18/i)).toBeInTheDocument();
-    expect(screen.getByText(/2026-11-20/i)).toBeInTheDocument();
-    expect(screen.getByText(/2026-11-25/i)).toBeInTheDocument();
+    expect(screen.getByText(/2026-11-15/i)).toBeTruthy();
+    expect(screen.getByText(/2026-11-18/i)).toBeTruthy();
+    expect(screen.getByText(/2026-11-20/i)).toBeTruthy();
+    expect(screen.getByText(/2026-11-25/i)).toBeTruthy();
 
     // Assert: botones "Cancelar" presentes para cada fila activa
     const botonesCancelar = screen.getAllByRole('button', { name: /cancelar/i });
@@ -95,8 +99,8 @@ describe('TablaGestionReservas (Componente React - Semana 3 - Sebastián Parada)
 
     // Assert: aparece la alerta visual de confirmación en pantalla
     const alertaConfirmacion = screen.getByRole('alert');
-    expect(alertaConfirmacion).toBeInTheDocument();
-    expect(alertaConfirmacion).toHaveTextContent(
+    expect(alertaConfirmacion).toBeTruthy();
+    expect(alertaConfirmacion.textContent).toMatch(
       /reserva #101 de juan pérez cancelada exitosamente/i
     );
   });
@@ -109,8 +113,7 @@ describe('TablaGestionReservas (Componente React - Semana 3 - Sebastián Parada)
     // Assert
     expect(
       screen.getByText(/no hay reservas activas registradas/i)
-    ).toBeInTheDocument();
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: /cancelar/i })).toBeNull();
   });
 });
-

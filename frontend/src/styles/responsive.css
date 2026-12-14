@@ -1,0 +1,328 @@
+/* ==========================================================================
+   BookingSoft PMS — Apartahotel Facile
+   Sistema Responsivo Multi-Dispositivo (Bootstrap 5 + Media Queries)
+   Cobertura: Móvil (<576px), Tablet (768px-992px), Laptop (1024px-1919px),
+              Full HD (1920px+), 2K/QHD (2560px+) y TV 4K 70" (3200px+)
+   ========================================================================== */
+
+/* 1. Compatibilidad base con Bootstrap 5 Reboot */
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-family-base);
+  color: var(--color-text-main);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.app-container {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* Utilidades de navegación responsiva */
+.facile-mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background-color: #f8fafc;
+  color: var(--color-text-main);
+  cursor: pointer;
+}
+
+.facile-mobile-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 16px;
+  background-color: #ffffff;
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.facile-mobile-drawer.is-open {
+  display: flex;
+}
+
+/* Scroll táctil horizontal para barras de sub-pestañas y tablas PMS */
+.facile-pms-tabs-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.facile-pms-tabs-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+/* ==========================================================================
+   BREAKPOINT 1: TABLET / PANTALLA MEDIANA (<= 991.98px — Bootstrap lg)
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .facile-pms-status-badge {
+    display: none !important;
+  }
+
+  .facile-desktop-nav {
+    display: none !important;
+  }
+
+  .facile-mobile-menu-btn {
+    display: inline-flex !important;
+  }
+
+  .facile-topbar-location {
+    font-size: 0.74rem;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 2: MÓVIL / TABLET VERTICAL (<= 767.98px — Bootstrap md)
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  html {
+    font-size: 15px;
+  }
+
+  .facile-container {
+    padding: 0 14px !important;
+  }
+
+  .facile-topbar-socials {
+    display: none !important;
+  }
+
+  .facile-pms-header-inner {
+    padding: 10px 14px !important;
+    flex-wrap: wrap;
+    gap: 10px !important;
+  }
+
+  .facile-pms-user-meta {
+    display: none !important;
+  }
+
+  .facile-pms-shell {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Modales ocupan el ancho disponible en móvil */
+  .modal-content,
+  [role="dialog"] > div {
+    max-width: 96vw !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 3: MÓVIL PEQUEÑO (<= 575.98px — Bootstrap sm)
+   ========================================================================== */
+@media (max-width: 575.98px) {
+  html {
+    font-size: 14px;
+  }
+
+  .facile-topbar-location {
+    display: none !important;
+  }
+
+  .facile-header-logo {
+    height: 40px !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 4: MONITORES GRANDES / FULL HD+ (>= 1920px)
+   Escala tipografía base y amplía contenedores para evitar espacios vacíos
+   ========================================================================== */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: min(94vw, 1980px) !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 5: PANTALLAS 2K / QHD (>= 2560px)
+   ========================================================================== */
+@media (min-width: 2560px) {
+  html {
+    font-size: 21px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: min(94vw, 2500px) !important;
+  }
+}
+
+/* ==========================================================================
+   BREAKPOINT 6: TELEVISORES 4K / 70 PULGADAS (>= 3200px)
+   Garantiza visualización óptima en Ctrl+0 sin necesidad de zoom manual
+   ========================================================================== */
+@media (min-width: 3200px) {
+  html {
+    font-size: 26px;
+  }
+
+  .facile-container,
+  .facile-pms-header-inner,
+  .facile-pms-shell,
+  .pms-container-bounded {
+    max-width: 95vw !important;
+  }
+}
+
+
+/* ==========================================================================
+   ACCESIBILIDAD WCAG 2.1 AA + WAI-ARIA
+   ========================================================================== */
+
+/* WCAG 2.4.1 — Bypass Blocks (Enlace de salto visible al navegar con Tab) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 18px;
+  background-color: #090e1a;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-radius: 10px;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  color: #ffffff;
+  outline: 3px solid #d91a2a;
+  outline-offset: 2px;
+}
+
+/* WCAG 2.4.7 — Focus Visible claro en navegación por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #d91a2a !important;
+  outline-offset: 2px !important;
+}
+
+/* WCAG 2.3.3 — Respetar preferencia de movimiento reducido del sistema */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   FORMULARIOS Y CAMPOS DEL PMS — CLARIDAD VISUAL Y CONTRASTE WCAG 2.1 AA
+   Distingue claramente cada caja de entrada frente a su etiqueta superior
+   ========================================================================== */
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]),
+.pms-container-bounded select,
+.pms-container-bounded textarea {
+  background-color: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  min-height: 44px;
+  color: #0f172a !important;
+  font-size: 0.9rem !important;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"])::placeholder,
+.pms-container-bounded textarea::placeholder {
+  color: #94a3b8 !important;
+  font-weight: 400;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]):hover,
+.pms-container-bounded select:hover,
+.pms-container-bounded textarea:hover {
+  border-color: #94a3b8 !important;
+}
+
+.pms-container-bounded input:not([type="checkbox"]):not([type="radio"]):focus,
+.pms-container-bounded select:focus,
+.pms-container-bounded textarea:focus {
+  border-color: #d91a2a !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(217, 26, 42, 0.14) !important;
+}
+
+.pms-container-bounded label {
+  color: #1e293b;
+  letter-spacing: 0.01em;
+}
+
+.pms-date-input {
+  text-align: left !important;
+  padding-right: 40px !important;
+}
+
+/* Tarjetas del Resumen de Cotización (Diseño claro armonioso y accesible) */
+.pms-pricing-summary-card {
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.pms-pricing-kpi {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pms-pricing-kpi-total {
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-left: 5px solid #d91a2a;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
