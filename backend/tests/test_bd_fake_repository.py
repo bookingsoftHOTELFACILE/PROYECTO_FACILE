@@ -163,3 +163,28 @@ def test_fake_repository_rendimiento_en_milisegundos(fake_repo):
     # Debe tardar muchísimo menos de 0.05s (50 ms)
     assert duracion < 0.05
 
+
+def test_fake_repository_inicializacion_con_seed_data():
+    """Verifica la carga inicial mediante seed_data y la secuencia de IDs."""
+    repo = FakeReservaRepository(
+        seed_data=[
+            {
+                "id_reserva": 10,
+                "id_huesped": 1,
+                "id_habitacion": 101,
+                "fecha_entrada": "2026-12-01",
+                "fecha_salida": "2026-12-03",
+            }
+        ]
+    )
+    nueva = repo.guardar({
+        "id_huesped": 2,
+        "id_habitacion": 102,
+        "fecha_entrada": "2026-12-04",
+        "fecha_salida": "2026-12-06",
+    })
+    assert repo.obtener_por_id(10) is not None
+    assert nueva["id_reserva"] == 11
+    assert len(repo.listar_todas()) == 2
+
+
