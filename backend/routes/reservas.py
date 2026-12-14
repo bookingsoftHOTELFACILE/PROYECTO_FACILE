@@ -701,3 +701,52 @@ def eliminar_reserva(
         # Hallazgo M-07: el detalle técnico va al log del servidor, nunca al cliente.
         logger.exception("DELETE /api/reservas/%s — fallo inesperado al cancelar la reserva", id_reserva)
         raise HTTPException(status_code=500, detail="Error interno del servidor al procesar la solicitud.")
+
+
+@router.put("/{id_reserva}/cancelar", dependencies=[Depends(requiere_rol(*_ROLES_RESERVAS))])
+def cancelar_reserva(
+    id_reserva: int,
+    usuario: UsuarioActual = Depends(autenticar),
+):
+    """Cancela una reserva existente y devuelve 404 si no existe (Contrato HTTP - Semana 4)."""
+    audit_str = f"{usuario.nombre or 'Empleado'} ({usuario.rol})"
+    try:
+        with cursor_escritura() as cur:
+            cur.execute(
+                "SELECT id_habitacion, estado FROM reserva_habitacion WHERE id_reserva = %s",
+                (id_reserva,),
+            )
+            res_row = cur.fetchone()
+
+            if not res_row:
+                # MUTANTE SEMANA 4: Cambiar "Reserva no encontrada" por otro mensaje para verificar que el test falla
+                raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+            id_hab = res_row["id_habitacion"]
+            estado_res = res_row["estado"]
+            if estado_res in ("Check-In", "Completada", "Ocupada"):
+                cur.execute(
+                    "UPDATE habitacion SET estado = 'En limpieza', modificado_por = %s WHERE id_habitacion = %s",
+                    (audit_str, id_hab),
+                )
+            else:
+                cur.execute(
+                    "UPDATE habitacion SET estado = 'Disponible', modificado_por = %s WHERE id_habitacion = %s",
+                    (audit_str, id_hab),
+                )
+
+            cur.execute(
+                "UPDATE reserva_habitacion SET estado = 'Cancelada', modificado_por = %s WHERE id_reserva = %s",
+                (audit_str, id_reserva),
+            )
+
+        return {
+            "id_reserva": id_reserva,
+            "estado": "Cancelada",
+            "message": f"Reserva #{id_reserva} cancelada exitosamente por {audit_str}.",
+        }
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("PUT /api/reservas/%s/cancelar — fallo inesperado al cancelar la reserva", id_reserva)
+        raise HTTPException(status_code=500, detail="Error interno del servidor al procesar la solicitud.")
