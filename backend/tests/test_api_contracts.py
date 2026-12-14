@@ -25,38 +25,43 @@ def client_contrato():
             yield c
 
 
+def _headers_operativo():
+    token = _crear_token(id_empleado=1, rol="Administrador", nombre="Sebastián Parada")
+    return {"Authorization": f"Bearer {token}"}
+
+
 # ==============================================================================
 # 1. CONTRATO HTTP: GET /api/reservas (200 OK y arreglo JSON)
 # ==============================================================================
 
 def test_contrato_consultar_reservas_retorna_200_y_arreglo_json(client_contrato):
-    # Arrange: preparamos token de empleado autorizado y fila simulada de BD
-    token = _crear_token(id_empleado=1, rol="Administrador", nombre="Sebastián Parada")
-    headers = {"Authorization": f"Bearer {token}"}
-
+    # Arrange: preparamos token de empleado autorizado y fila simulada (RealDictCursor)
     mock_conn = MagicMock()
     mock_cursor = MagicMock()
     mock_cursor.fetchall.return_value = [
-        (
-            101,
-            5,
-            "Juan Pérez",
-            "10203040",
-            3,
-            "201A",
-            "Dúplex",
-            date(2026, 11, 15),
-            date(2026, 11, 18),
-            "Confirmada",
-            "Recepción",
-        )
+        {
+            "id_reserva": 101,
+            "id_huesped": 5,
+            "huesped_nombre": "Juan Pérez",
+            "huesped_documento": "10203040",
+            "id_habitacion": 3,
+            "habitacion_numero": "201A",
+            "habitacion_tipo": "Dúplex",
+            "fecha_entrada": date(2026, 11, 15),
+            "fecha_salida": date(2026, 11, 18),
+            "estado": "Confirmada",
+            "creado_por": "Recepción",
+            "observaciones": "",
+            "checkin_at": None,
+            "checkout_at": None,
+        }
     ]
     mock_conn.cursor.return_value = mock_cursor
 
     # Act: enviamos petición GET al endpoint
     with patch("database.connection.obtener_conexion", return_value=mock_conn), \
          patch("database.connection.liberar_conexion"):
-        response = client_contrato.get("/api/reservas", headers=headers)
+        response = client_contrato.get("/api/reservas", headers=_headers_operativo())
 
     # Assert: validamos código 200, header JSON y estructura de arreglo
     assert response.status_code == 200
@@ -75,18 +80,25 @@ def test_contrato_consultar_reservas_retorna_200_y_arreglo_json(client_contrato)
 # 2. CONTRATO HTTP: PUT /api/reservas/{id}/cancelar (200 OK con estado Cancelada)
 # ==============================================================================
 
-def test_contrato_cancelar_reserva_existente_retorna_200_y_estado_cancelada(client_contrato):
-    # Arrange: simulamos que la reserva #101 sí existe en la base de datos
+@pytest.mark.parametrize("estado_previo", ["Confirmada", "Check-In"])
+def test_contrato_cancelar_reserva_existente_retorna_200_y_estado_cancelada(
+    client_contrato, estado_previo
+):
+    # Arrange: simulamos que la reserva #101 sí existe en la base de datos (RealDictCursor)
     mock_conn = MagicMock()
     mock_cursor = MagicMock()
-    # Retorna (id_habitacion, estado_actual)
-    mock_cursor.fetchone.return_value = (3, "Confirmada")
+    mock_cursor.fetchone.return_value = {
+        "id_habitacion": 3,
+        "estado": estado_previo,
+    }
     mock_conn.cursor.return_value = mock_cursor
 
-    # Act: llamamos al endpoint PUT de cancelación
+    # Act: llamamos al endpoint PUT de cancelación con rol autorizado
     with patch("database.connection.obtener_conexion", return_value=mock_conn), \
          patch("database.connection.liberar_conexion"):
-        response = client_contrato.put("/api/reservas/101/cancelar")
+        response = client_contrato.put(
+            "/api/reservas/101/cancelar", headers=_headers_operativo()
+        )
 
     # Assert: validamos código HTTP 200 y estado "Cancelada" en el JSON
     assert response.status_code == 200
@@ -112,7 +124,9 @@ def test_contrato_cancelar_reserva_inexistente_retorna_404(client_contrato):
     # Act: intentamos cancelar una reserva inexistente
     with patch("database.connection.obtener_conexion", return_value=mock_conn), \
          patch("database.connection.liberar_conexion"):
-        response = client_contrato.put("/api/reservas/9999/cancelar")
+        response = client_contrato.put(
+            "/api/reservas/9999/cancelar", headers=_headers_operativo()
+        )
 
     # Assert: validamos código HTTP 404 y el mensaje exacto del contrato
     # (Este test atrapa el mutante si se cambia el texto "Reserva no encontrada")
@@ -122,7 +136,7 @@ def test_contrato_cancelar_reserva_inexistente_retorna_404(client_contrato):
 
 
 # ==============================================================================
-# 4. CONTRATO HTTP ADICIONAL: GET /api/reservas sin token (401 Unauthorized)
+# 4. CONTRATO HTTP ADICIONAL: Seguridad (401) y Error Interno (500)
 # ==============================================================================
 
 def test_contrato_consultar_reservas_sin_token_retorna_401(client_contrato):
@@ -132,3 +146,22 @@ def test_contrato_consultar_reservas_sin_token_retorna_401(client_contrato):
     # Assert: el contrato exige 401 cuando no hay credenciales
     assert response.status_code == 401
 
+
+def test_contrato_cancelar_reserva_sin_token_retorna_401(client_contrato):
+    # Act: intentamos cancelar sin enviar encabezado Authorization
+    response = client_contrato.put("/api/reservas/101/cancelar")
+
+    # Assert: el contrato exige 401 cuando no hay credenciales
+    assert response.status_code == 401
+
+
+def test_contrato_cancelar_reserva_error_bd_retorna_500(client_contrato):
+    # Arrange: simulamos fallo inesperado al obtener conexión
+    with patch("database.connection.obtener_conexion", side_effect=RuntimeError("DB down")):
+        response = client_contrato.put(
+            "/api/reservas/101/cancelar", headers=_headers_operativo()
+        )
+
+    # Assert: respuesta controlada 500 sin exponer detalles internos
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Error interno del servidor al procesar la solicitud."

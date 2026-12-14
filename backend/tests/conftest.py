@@ -7,39 +7,6 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 os.environ.setdefault("JWT_SECRET", "super_secret_jwt_key_for_testing_123456789")
 
-# Respaldo liviano si se corre pytest localmente sin tener psycopg2/pyjwt instalados en el sistema global
-import types, json, base64
-for _mod_name in ("psycopg2", "psycopg2.pool", "bcrypt", "email_validator", "dotenv"):
-    try:
-        __import__(_mod_name)
-    except ImportError:
-        _m = types.ModuleType(_mod_name)
-        if _mod_name == "psycopg2":
-            _m.Error = Exception
-            _m.pool = types.SimpleNamespace(SimpleConnectionPool=lambda *a, **k: None)
-        elif _mod_name == "email_validator":
-            _m.validate_email = lambda email, **k: types.SimpleNamespace(normalized=email, local_part=email.split("@")[0])
-            _m.EmailNotValidError = ValueError
-            import pydantic.networks
-            pydantic.networks.import_email_validator = lambda: None
-        elif _mod_name == "dotenv":
-            _m.load_dotenv = lambda *a, **k: None
-        sys.modules[_mod_name] = _m
-
-try:
-    import jwt  # noqa: F401
-except ImportError:
-    _jwt_mod = types.ModuleType("jwt")
-    _jwt_mod.ExpiredSignatureError = Exception
-    _jwt_mod.InvalidTokenError = Exception
-    _jwt_mod.encode = lambda payload, key, algorithm="HS256": base64.urlsafe_b64encode(
-        json.dumps(payload, default=str).encode()
-    ).decode()
-    _jwt_mod.decode = lambda token, key, algorithms=None: json.loads(
-        base64.urlsafe_b64decode(token.encode()).decode()
-    )
-    sys.modules["jwt"] = _jwt_mod
-
 from main import app
 from database import connection
 
@@ -78,6 +45,16 @@ def admin_token(client):
     return res.json()["access_token"]
 
 @pytest.fixture
+def amallaves_token(client):
+    """Login como Ama de llaves (rol sin permisos de cobro) para probar RBAC (RF-009)."""
+    res = client.post("/api/auth/login", json={
+        "usuario": "amallaves",
+        "contrasena": "Amallaves2026!"
+    })
+    return res.json()["access_token"]
+
+
+@pytest.fixture
 def clean_reservas(client):
     """
     (Opcional) Un fixture para limpiar reservas de prueba específicas.
@@ -87,3 +64,74 @@ def clean_reservas(client):
     causen rollback (ej. enviando fechas que colisionen o creando datos aislados).
     """
     pass
+
+
+# ==============================================================================
+# P1-1.5 — HIGIENE DE LA BASE DE DATOS COMPARTIDA
+# ==============================================================================
+
+@pytest.fixture(scope="session", autouse=True)
+def limpiar_residuos_de_prueba(setup_db):
+    """
+    Impide que la suite deje datos de prueba en la BD de desarrollo / E2E.
+
+    Toma el snapshot de los ids existentes antes de ejecutar y, al terminar la
+    sesión, borra todo lo creado por los tests (reservas primero, por la foránea
+    hacia `huesped`). Así `pytest` deja la base exactamente como la encontró:
+    sin huéspedes, reservas ni empleados residuales acumulándose entre corridas.
+    """
+    from database import connection
+
+    TABLAS = (
+        # Orden por FK: los movimientos antes que la reserva a la que apuntan.
+        ("pago", "id_pago"),
+        ("factura", "id_factura"),
+        ("reserva_habitacion", "id_reserva"),
+        ("reserva_negocio", "id_reserva_negocio"),
+        ("huesped", "id_huesped"),
+        ("empleado", "id_empleado"),
+    )
+
+    def _ids(tabla, pk):
+        conn = connection.obtener_conexion()
+        cur = conn.cursor()
+        try:
+            cur.execute(f"SELECT {pk} FROM {tabla}")
+            return {fila[0] for fila in cur.fetchall()}
+        finally:
+            cur.close()
+            connection.liberar_conexion(conn)
+
+    try:
+        antes = {tabla: _ids(tabla, pk) for tabla, pk in TABLAS}
+    except Exception:
+        # Sin BD no hay nada que proteger: la propia suite reportará el fallo.
+        antes = None
+
+    yield
+
+    if antes is None:
+        return
+
+    conn = None
+    try:
+        conn = connection.obtener_conexion()
+        cur = conn.cursor()
+        try:
+            for tabla, pk in TABLAS:
+                nuevos = _ids(tabla, pk) - antes[tabla]
+                if nuevos:
+                    cur.execute(f"DELETE FROM {tabla} WHERE {pk} = ANY(%s)", (list(nuevos),))
+            conn.commit()
+        finally:
+            cur.close()
+    except Exception:
+        # La higiene nunca debe convertir un pase verde en rojo.
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+    finally:
+        if conn is not None:
+            connection.liberar_conexion(conn)
