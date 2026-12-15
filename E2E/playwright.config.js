@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Puerto del frontend. Por defecto 3000 (Vite) o configurable con FRONT_PORT
+const isCI = Boolean(process.env.CI);
 const port = Number(process.env.FRONT_PORT ?? 3000);
 const baseURL = process.env.BASE_URL ?? `http://localhost:${port}`;
 
@@ -9,15 +9,22 @@ export default defineConfig({
   timeout: 60 * 1000,
   fullyParallel: false,
   workers: 1,
+  outputDir: 'test-results',
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    headless: isCI,
+    trace: 'retain-on-failure',
+    video: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     launchOptions: {
-      slowMo: process.env.SLOWMO ? Number(process.env.SLOWMO) : (process.env.CI ? 0 : 300),
+      slowMo: process.env.SLOWMO ? Number(process.env.SLOWMO) : (isCI ? 0 : 300),
     },
   },
-  reporter: [['list'], ['html', { open: 'never' }]],
-  retries: process.env.CI ? 1 : 0,
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+  ],
+  retries: isCI ? 1 : 0,
   projects: [
     {
       name: 'chromium',
@@ -30,6 +37,6 @@ export default defineConfig({
     command: `node node_modules/vite/bin/vite.js --port ${port} --strictPort`,
     cwd: '../frontend',
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: true,
   },
 });

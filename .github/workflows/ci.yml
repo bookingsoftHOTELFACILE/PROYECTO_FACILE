@@ -164,17 +164,20 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      - name: Ejecutar suite de pruebas E2E
+      - name: Ejecutar suite de pruebas E2E en modo headless
         working-directory: E2E
         env:
           BASE_URL: http://localhost:3001
           CI: "true"
-        run: npx playwright test
+        run: npx playwright test --project=chromium
 
-      - name: Subir reporte de Playwright en caso de fallo
+      - name: Subir reporte, trazas y videos de Playwright ante fallos
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: playwright-report
-          path: E2E/playwright-report/
+          path: |
+            E2E/playwright-report/
+            E2E/test-results/
           retention-days: 7
+          if-no-files-found: ignore
