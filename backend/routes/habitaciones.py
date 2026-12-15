@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from dependencies import requiere_rol
+from models.schemas import habitacion_a_dto
 from repositories import cursor_escritura, cursor_lectura
 
 # Todos los roles del sistema tienen acceso al catálogo general de habitaciones
@@ -34,20 +35,8 @@ def obtener_habitaciones():
             cur.execute("SELECT id_habitacion, numero, tipo, capacidad, precio_noche, estado, modificado_por, detalle_mantenimiento FROM habitacion")
             filas = cur.fetchall()
 
-        # M-06: cada fila es un dict; se lee por nombre de columna.
-        return [
-            {
-                "id_habitacion": f["id_habitacion"],
-                "numero": f["numero"],
-                "tipo": f["tipo"],
-                "capacidad": f["capacidad"],
-                "precio_noche": float(f["precio_noche"]),
-                "estado": f["estado"],
-                "modificado_por": f["modificado_por"] or "",
-                "detalle_mantenimiento": f["detalle_mantenimiento"] or ""
-            }
-            for f in filas
-        ]
+        # M-06: cada fila es un dict; se lee por nombre de columna mediante habitacion_a_dto.
+        return [habitacion_a_dto(f) for f in filas]
 
     except Exception:
         # Hallazgo M-07: el detalle técnico va al log del servidor, nunca al cliente.
