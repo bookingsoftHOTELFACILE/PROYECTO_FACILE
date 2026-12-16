@@ -1087,6 +1087,7 @@ body {
 }
 
 .modal-dialog {
+  pointer-events: auto;
   background: #ffffff;
   border-radius: 8px;
   width: 100%;
